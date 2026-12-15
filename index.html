@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>AapdaSathi — Your Safety, Our Priority</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#1e3a8a',
+              dark: '#0f172a',
+              light: '#eff6ff',
+              blue: '#2563eb'
+            },
+            danger: {
+              DEFAULT: '#ef4444',
+              dark: '#dc2626',
+              deep: '#b91c1c'
+            },
+            safe: {
+              DEFAULT: '#10b981',
+              light: '#ecfdf5',
+              dark: '#047857'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            body: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- React 18 & Babel Standalone -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      background-color: #0f172a;
+      font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.15); opacity: 0.7; }
+    }
+    .animate-pulseGlow { animation: pulseGlow 1.8s infinite ease-in-out; }
+    @keyframes strobeAnim {
+      0%, 100% { background-color: #ffffff; }
+      50% { background-color: #dc2626; }
+    }
+    .strobe-mode { animation: strobeAnim 0.15s infinite !important; }
+    .user-pulse-dot {
+      width: 14px; height: 14px; background: #2563eb; border: 2.5px solid #fff; border-radius: 50%;
+      box-shadow: 0 0 10px rgba(37, 99, 235, 0.8);
+    }
+  </style>
+</head>
+<body class="bg-slate-900 flex justify-center items-center min-h-screen sm:p-4">
+
+  <div id="root" class="w-full"></div>
+
+  <!-- React Main Application Code -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // ==========================================
+    // 1. DATA DEFINITIONS & PRESETS
+    // ==========================================
+    const DEFAULT_PROFILE = {
+      name: "Nishank Pal",
+      gender: "Male",
+      phone: "+91 98765 43210",
+      email: "nishank@example.com",
+      bloodGroup: "O+",
+      medicalNotes: "No known chronic allergies. Asthma inhaler in kit.",
+      photo: "",
+      contacts: [
+        { id: "c1", name: "Ramesh Pal (Father)", phone: "+91 98111 22233", rel: "Father" },
+        { id: "c2", name: "Sunita Pal (Mother)", phone: "+91 98222 33344", rel: "Mother" }
+      ]
+    };
+
+    const PRESET_CITIES = [
+      { name: "Ghaziabad, Uttar Pradesh", lat: 28.6692, lng: 77.4538 },
+      { name: "New Delhi, Delhi NCR", lat: 28.6139, lng: 77.2090 },
+      { name: "Noida, Uttar Pradesh", lat: 28.5355, lng: 77.3910 },
+      { name: "Gurugram, Haryana", lat: 28.4595, lng: 77.0266 },
+      { name: "Mumbai, Maharashtra", lat: 19.0760, lng: 72.8777 },
+      { name: "Bengaluru, Karnataka", lat: 12.9716, lng: 77.5946 },
+      { name: "Kolkata, West Bengal", lat: 22.5726, lng: 88.3639 },
+      { name: "Dehradun, Uttarakhand", lat: 30.3165, lng: 78.0322 }
+    ];
+
+    const DISASTERS = {
+      earthquake: {
+        id: "earthquake",
+        name: "Earthquake",
+        badge: "Structural Risk",
+        tagline: "Drop, Cover, and Hold On! Protect head & neck immediately.",
+        gradient: "from-slate-700 to-slate-900",
+        icon: (
+          <svg viewBox="0 0 24 24" className="w-8 h-8 text-white fill-none stroke-current stroke-2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10v2M15 10v2M9 16v2M15 16v2M2 14l3-2 3 3 4-4 4 4 3-2 3 2"/></svg>
+        ),
+        before: ["Fasten tall bookshelves, water heaters, and heavy mirrors to wall studs.", "Identify safe interior load-bearing spots away from glass windows.", "Conduct regular family 'Drop, Cover, Hold' drills."],
+        during: ["DROP to hands & knees before shaking knocks you down.", "COVER head & neck under a sturdy table or desk.", "HOLD ON until all tremors stop.", "DO NOT run outside during active shaking; falling glass kills."],
+        after: ["Check for LPG gas leaks immediately (smell/hissing).", "Wear sturdy shoes to protect feet against shattered glass.", "Expect severe aftershocks; evacuate cracked buildings via stairs."],
+        dos: ["Drop under a heavy table", "Cover head and neck with arms", "Shut off gas regulator after shaking stops"],
+        donts: ["DO NOT use elevators/lifts", "DO NOT stand in doorways", "DO NOT run outside during tremors"]
+      },
+      flood: {
+        id: "flood",
+        name: "Flood",
+        badge: "Water Inundation",
+        tagline: "Move to higher ground. Turn off electricity. Never walk or drive in moving water!",
+        gradient: "from-blue-600 to-cyan-800",
+        icon: (
+          <svg viewBox="0 0 24 24" className="w-8 h-8 text-white fill-none stroke-current stroke-2"><path d="M3 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M3 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M12 3l7 6H5l7-6z"/></svg>
+        ),
+        before: ["Store 10-20 litres drinking water in sealed drums.", "Move documents, valuables, and electricals to upper floor.", "Keep rubber gumboots and life jackets ready."],
+        during: ["Switch off main MCB power switch to prevent water electrocution.", "Never walk or drive in flowing water (15cm can sweep an adult).", "If water enters house, evacuate to 2nd floor or community shelter."],
+        after: ["Boil all drinking water for minimum 10 minutes.", "Beware of displaced snakes taking refuge inside dry mattresses.", "Do not switch on wet appliances until certified by electrician."],
+        dos: ["Switch off main power switch", "Drink only boiled or chlorinated water", "Move family to higher ground"],
+        donts: ["DO NOT drive through flooded underpasses", "DO NOT touch submerged electric poles", "DO NOT let children play in floodwater"]
+      },
+      fire: {
+        id: "fire",
+        name: "Fire",
+        badge: "Thermal Hazard",
+        tagline: "Stay low, crawl under toxic smoke. If clothes catch fire: Stop, Drop & Roll!",
+        gradient: "from-red-600 to-orange-700",
+        icon: (
+          <svg viewBox="0 0 24 24" className="w-8 h-8 text-white fill-none stroke-current stroke-2"><path d="M12 2c0 4-4 6-4 10a6 6 0 0012 0c0-4-4-6-4-10z"/><path d="M12 12c0 2-2 3-2 5a3 3 0 006 0c0-2-2-3-2-5z"/></svg>
+        ),
+        before: ["Install smoke detectors and keep ABC powder extinguisher in kitchen.", "Check LPG Suraksha hose pipes every 2 years.", "Map 2 clear emergency fire exit routes."],
+        during: ["Get low and crawl on hands and knees (clean breathable air is 30cm off floor).", "Feel doors with back of hand; if hot, DO NOT OPEN.", "Cover mouth and nose with a wet cloth."],
+        after: ["Cool burns under running tap water for 15 minutes.", "Never apply toothpaste, butter, or ice to burns.", "Do not re-enter the burning structure."],
+        dos: ["Crawl low under smoke", "Use stairs only, never elevators", "Call Fire Brigade at 101 or 112"],
+        donts: ["DO NOT use elevators/lifts", "DO NOT throw water on oil or electric fires", "DO NOT stop to collect belongings"]
+      },
+      cyclone: {
+        id: "cyclone",
+        name: "Cyclone",
+        badge: "Severe Storm",
+        tagline: "Stay in interior pucca room. Beware the calm 'eye of the storm'!",
+        gradient: "from-purple-600 to-indigo-900",
+        icon: (
+          <svg viewBox="0 0 24 24" className="w-8 h-8 text-white fill-none stroke-current stroke-2"><path d="M12 3a9 9 0 019 9c0 4-3 7-7 8a9 9 0 01-9-9c0-4 3-7 7-8z"/><path d="M12 7a5 5 0 015 5 5 5 0 01-5 5 5 5 0 01-5-5 5 5 0 015-5z"/></svg>
+        ),
+        before: ["Trim dead tree branches near power lines.", "Tape large glass window panes with heavy tape.", "Charge mobile phones and power banks in advance."],
+        during: ["Stay inside the strongest central concrete room with no windows.", "Do NOT go out when wind suddenly stops (eye of cyclone passing).", "Disconnect TV antennas and heavy appliances."],
+        after: ["Watch for dangling live electric wires.", "Avoid visiting beaches or sea coasts for sightseeing.", "Drink boiled water."],
+        dos: ["Follow official IMD cyclone bulletins", "Secure loose tin sheets and solar panels", "Keep battery radio on"],
+        donts: ["DO NOT venture outside during the eye's lull", "DO NOT park cars under old trees", "DO NOT believe unverified rumors"]
+      },
+      landslide: {
+        id: "landslide",
+        name: "Landslide",
+        badge: "Geological Risk",
+        tagline: "Evacuate hill slopes during intense rainfall. Watch for sudden stream muddiness.",
+        gradient: "from-emerald-700 to-green-950",
+        icon: (
+          <svg viewBox="0 0 24 24" className="w-8 h-8 text-white fill-none stroke-current stroke-2"><path d="M2 20l7-10 5 6 3-4 5 8H2z"/><path d="M14 8l2-3 2 3h-4z"/></svg>
+        ),
+        before: ["Watch for fresh cracks in hill slopes and leaning trees/poles.", "Listen for sudden muddying of mountain streams (debris dam warning)."],
+        during: ["Move immediately perpendicular to the slide path towards stable ridge.", "If caught in mudflow, curl into a tight ball to shield head and chest."],
+        after: ["Stay clear of the slide zone as secondary landslides occur frequently."],
+        dos: ["Evacuate unstable hill slopes immediately", "Report fresh ground fissures to 1077"],
+        donts: ["DO NOT cross bridges over mud-choked mountain rivers", "DO NOT build near steep slopes"]
+      }
+    };
+
+    const EMERGENCY_CONTACTS = [
+      { number: "112", name: "National Emergency Number (All-in-One)", desc: "Police, Fire, Medical, Disaster single unified helpline", icon: "🚨", badge: "24x7 Priority" },
+      { number: "1078", name: "NDMA Disaster Control Room", desc: "National Disaster Management Authority Control HQ", icon: "🛡️", badge: "Disaster HQ" },
+      { number: "1070", name: "State Emergency / NDRF HQ", desc: "State Disaster Operations & NDRF Boat Rescue", icon: "🚁", badge: "NDRF Rescue" },
+      { number: "108", name: "Emergency Ambulance & Trauma Care", desc: "24x7 Advanced Life Support Ambulance", icon: "🚑", badge: "Free 24x7" },
+      { number: "101", name: "Fire & Rescue Services", desc: "Structural fire, building rescue, gas leaks", icon: "🚒", badge: "Emergency" },
+      { number: "100", name: "Police Control Room", desc: "Law enforcement & emergency patrol dispatch", icon: "👮", badge: "Police" },
+      { number: "1091", name: "Women in Distress Helpline", desc: "24x7 Emergency protection and rescue for women", icon: "👩", badge: "Safety" },
+      { number: "1098", name: "Childline Emergency Support", desc: "Child protection and emergency missing helpline", icon: "🧒", badge: "Child Protection" },
+      { number: "1906", name: "LPG Gas Leak Emergency Helpline", desc: "Oil Companies 24x7 cylinder leak response", icon: "🔥", badge: "Gas Emergency" },
+      { number: "1077", name: "District Emergency Control Room (DEOC)", desc: "District Magistrate relief and rescue control", icon: "🏛️", badge: "District" },
+      { number: "14416", name: "Tele-MANAS Mental Health Support", desc: "Govt psychological disaster trauma counselling", icon: "🧠", badge: "Tele-MANAS" }
+    ];
+
+    const DEFAULT_KITS = {
+      general: {
+        title: "Basic Emergency Go-Bag",
+        subtitle: "Essential 72-Hour Survival Kit",
+        items: [
+          { id: "g1", name: "Drinking Water Bottles (3-4 Litres per person/day)", mandatory: true, packed: true },
+          { id: "g2", name: "Water Purification Tablets / Halazone", mandatory: true, packed: true },
+          { id: "g3", name: "Ready-to-eat High Calorie Food (Chana, Almonds, Bars)", mandatory: true, packed: true },
+          { id: "g4", name: "First Aid Kit (Bandages, Betadine, Burnol, Paracetamol)", mandatory: true, packed: true },
+          { id: "g5", name: "Personal Prescription Medicines (7-Day Reserve)", mandatory: true, packed: false },
+          { id: "g6", name: "High-Beam LED Flashlight + Extra Batteries", mandatory: true, packed: true },
+          { id: "g7", name: "High-Capacity Power Bank (10,000mAh+) & Cables", mandatory: true, packed: false },
+          { id: "g8", name: "Emergency High-Decibel Rescue Whistle", mandatory: true, packed: true },
+          { id: "g9", name: "Waterproof Pouch with Aadhaar, ID, Insurance & Cash", mandatory: true, packed: false },
+          { id: "g10", name: "Mylar Space Thermal Blanket & Rain Poncho", mandatory: true, packed: true }
+        ]
+      },
+      flood: {
+        title: "Flood & Waterlogging Kit",
+        subtitle: "Monsoon & Inundation Essentials",
+        items: [
+          { id: "f1", name: "Inflatable Life Jacket / Buoyancy Vest", mandatory: true, packed: false },
+          { id: "f2", name: "Heavy Duty Waterproof Dry Bag Backpack", mandatory: true, packed: true },
+          { id: "f3", name: "Nylon Climbing Rope (20-30m)", mandatory: true, packed: false },
+          { id: "f4", name: "High-Ankle Rubber Gumboots", mandatory: true, packed: false },
+          { id: "f5", name: "Waterproof Headlamp (Hands-Free)", mandatory: true, packed: true },
+          { id: "f6", name: "Mosquito Repellent Ointment & Chlorine Drops", mandatory: true, packed: true }
+        ]
+      },
+      earthquake: {
+        title: "Earthquake Survival Kit",
+        subtitle: "Structural Tremor & Collapse Kit",
+        items: [
+          { id: "e1", name: "Hard Hat / Safety Helmet", mandatory: true, packed: false },
+          { id: "e2", name: "Heavy Duty Leather Rubble Gloves", mandatory: true, packed: true },
+          { id: "e3", name: "Safety Goggles for Concrete Dust", mandatory: true, packed: true },
+          { id: "e4", name: "Rescue Whistle (Pealess)", mandatory: true, packed: true },
+          { id: "e5", name: "LPG Gas Shutoff Wrench", mandatory: true, packed: false },
+          { id: "e6", name: "N95 Dust Masks (10-Pack)", mandatory: true, packed: true }
+        ]
+      }
+    };
+
+    // ==========================================
+    // 2. MAIN APP COMPONENT
+    // ==========================================
+    function App() {
+      const [screen, setScreen] = useState('home'); // 'home', 'map', 'ai', 'profile', 'kit', 'learn', 'disaster-detail', 'safety'
+      const [activeDisaster, setActiveDisaster] = useState('earthquake');
+      const [disasterTab, setDisasterTab] = useState('during');
+      const [activeKit, setActiveKit] = useState('general');
+      const [kitsData, setKitsData] = useState(() => {
+        const saved = localStorage.getItem('aapda_kits');
+        return saved ? JSON.parse(saved) : DEFAULT_KITS;
+      });
+      const [profile, setProfile] = useState(() => {
+        const saved = localStorage.getItem('aapda_profile');
+        return saved ? JSON.parse(saved) : DEFAULT_PROFILE;
+      });
+      const [currentCity, setCurrentCity] = useState(PRESET_CITIES[0]);
+      const [sosModalOpen, setSosModalOpen] = useState(false);
+      const [contactsModalOpen, setContactsModalOpen] = useState(false);
+      const [cityModalOpen, setCityModalOpen] = useState(false);
+      const [alertsOpen, setAlertsOpen] = useState(false);
+      const [strobeActive, setStrobeActive] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      // AI Chat State
+      const [aiMessages, setAiMessages] = useState([
+        { id: 1, sender: 'bot', text: "Namaste! I am **AapdaSathi AI**, your emergency disaster and safety companion.\n\nDescribe your situation or emergency, and I will give you immediate, step-by-step guidance!" }
+      ]);
+      const [aiInput, setAiInput] = useState('');
+      const [isTyping, setIsTyping] = useState(false);
+
+      // Map State
+      const mapContainerRef = useRef(null);
+      const mapInstanceRef = useRef(null);
+      const [mapCategory, setMapCategory] = useState('all');
+
+      // Save to localStorage
+      useEffect(() => {
+        localStorage.setItem('aapda_kits', JSON.stringify(kitsData));
+      }, [kitsData]);
+
+      useEffect(() => {
+        localStorage.setItem('aapda_profile', JSON.stringify(profile));
+      }, [profile]);
+
+      // Toast helper
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3500);
+      };
+
+      // Toggle Kit Item
+      const toggleKitItem = (kitKey, itemId) => {
+        setKitsData(prev => {
+          const updatedKit = { ...prev[kitKey] };
+          updatedKit.items = updatedKit.items.map(it => it.id === itemId ? { ...it, packed: !it.packed } : it);
+          return { ...prev, [kitKey]: updatedKit };
+        });
+      };
+
+      // Leaflet Map Initialization
+      useEffect(() => {
+        if (screen === 'map' && mapContainerRef.current && window.L) {
+          if (!mapInstanceRef.current) {
+            const map = window.L.map(mapContainerRef.current, { attributionControl: false }).setView([currentCity.lat, currentCity.lng], 14);
+            window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+            // User pin
+            const userIcon = window.L.divIcon({
+              className: 'user-pin',
+              html: `<div class="user-pulse-dot"></div>`,
+              iconSize: [14, 14],
+              iconAnchor: [7, 7]
+            });
+            window.L.marker([currentCity.lat, currentCity.lng], { icon: userIcon }).addTo(map)
+              .bindPopup(`<b>📍 Your Location</b><br/>${currentCity.name}`).openPopup();
+
+            // Nearby shelters & hospitals
+            const facilities = [
+              { name: "District Multi-Speciality Govt Hospital", type: "🏥 Hospital", lat: currentCity.lat + 0.007, lng: currentCity.lng + 0.006, beds: "94 Beds Ready", phone: "0120-2829000" },
+              { name: "Mahatma Gandhi Community Relief Shelter", type: "⛺ Shelter", lat: currentCity.lat - 0.005, lng: currentCity.lng + 0.008, beds: "450 Free Slots", phone: "1077" },
+              { name: "8th Battalion NDRF Base Camp", type: "🛡️ NDRF Base", lat: currentCity.lat + 0.012, lng: currentCity.lng - 0.009, beds: "Rescue Boats Ready", phone: "1070" },
+              { name: "Central Fire & Rescue Station", type: "🚒 Fire Station", lat: currentCity.lat - 0.008, lng: currentCity.lng - 0.006, beds: "8 Tenders Active", phone: "101" }
+            ];
+
+            facilities.forEach(fac => {
+              window.L.marker([fac.lat, fac.lng]).addTo(map)
+                .bindPopup(`<b>${fac.name}</b><br/>${fac.type}<br/>Status: <span style="color:#16a34a; font-weight:bold;">${fac.beds}</span><br/><a href="tel:${fac.phone}" style="display:inline-block; margin-top:4px; padding:3px 8px; background:#2563eb; color:#fff; border-radius:4px; text-decoration:none; font-size:11px;">📞 Call ${fac.phone}</a>`);
+            });
+
+            mapInstanceRef.current = map;
+          } else {
+            mapInstanceRef.current.invalidateSize();
+          }
+        }
+      }, [screen, currentCity]);
+
+      // AI Chat Responder (Offline disaster knowledge + easy external placeholder)
+      const handleSendAI = async (queryText) => {
+        const text = queryText || aiInput.trim();
+        if (!text) return;
+
+        const userMsg = { id: Date.now(), sender: 'user', text };
+        setAiMessages(prev => [...prev, userMsg]);
+        setAiInput('');
+        setIsTyping(true);
+
+        // Simulated AI response
+        setTimeout(() => {
+          setIsTyping(false);
+          let reply = "";
+          const q = text.toLowerCase();
+
+          if (q.includes("earthquake") || q.includes("shaking") || q.includes("bhookamp")) {
+            reply = "**🚨 EARTHQUAKE SURVIVAL PROTOCOL:**\n1. **DROP:** Get on hands & knees immediately.\n2. **COVER:** Take cover under a sturdy desk or wooden table. Cover head & neck with arms.\n3. **HOLD ON:** Hold on tight until shaking stops.\n4. **DO NOT RUN OUTSIDE** during tremors. Falling glass & masonry cause 90% of injuries.\n5. Once tremors cease, turn off gas cylinder & electricity MCB, then use stairs to open ground.";
+          } else if (q.includes("flood") || q.includes("water") || q.includes("pani")) {
+            reply = "**🌊 CRITICAL FLOOD SAFETY:**\n1. **TURN OFF MAIN MCB:** Electrocution in flooded water is fatal.\n2. **MOVE TO HIGHER GROUND:** Move family to upper floor or rooftop with emergency bag.\n3. **NEVER WALK OR DRIVE IN WATER:** 15cm of flowing water can sweep an adult.\n4. Drink ONLY boiled or chlorine-purified water.";
+          } else if (q.includes("fire") || q.includes("smoke") || q.includes("aag")) {
+            reply = "**🔥 FIRE & SMOKE ESCAPE:**\n1. **CRAWL LOW:** Toxic carbon monoxide rises; clean breathable air is 30cm off the floor.\n2. **WET CLOTH:** Cover nose and mouth with a wet towel.\n3. **CHECK DOORS:** Feel with back of hand. If hot, DO NOT open.\n4. **STOP, DROP & ROLL** if clothes catch fire. Call 101/112.";
+          } else if (q.includes("gas") || q.includes("lpg") || q.includes("cylinder")) {
+            reply = "**⚠️ DANGEROUS LPG GAS LEAK:**\n1. **DO NOT TOUCH ELECTRICAL SWITCHES!** Sparks trigger explosions.\n2. Open all doors & windows immediately.\n3. Turn off regulator valve and put safety cap on.\n4. Evacuate house & call **1906** (All-India LPG Helpline).";
+          } else if (q.includes("cpr") || q.includes("heart") || q.includes("unconscious")) {
+            reply = "**🫀 HANDS-ONLY CPR (100-120 Beats/Min):**\n1. Call 108/112 immediately.\n2. Place heel of hand in center of chest, interlock other hand on top.\n3. Push hard & fast 2 inches deep to the rhythm of 'Stayin Alive'.\n4. Do not stop until paramedics arrive.";
+          } else {
+            reply = "**🛡️ AapdaSathi AI Assistant:**\nI am your 24x7 disaster companion. You can ask me about:\n- Earthquake, Flood, Fire, Cyclone survival steps\n- First aid for severe burns, bleeding & CPR\n- Safe shelters & emergency contacts in India\n\n*In a life-threatening crisis, tap 'I'M IN DANGER' or dial 112!*";
+          }
+
+          setAiMessages(prev => [...prev, { id: Date.now() + 1, sender: 'bot', text: reply }]);
+        }, 600);
+      };
+
+      // Voice Readout using Web SpeechSynthesis
+      const speakText = (text) => {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const clean = text.replace(/[*#_`]/g, "");
+          const utt = new SpeechSynthesisUtterance(clean);
+          utt.lang = 'en-IN';
+          window.speechSynthesis.speak(utt);
+          showToast("📢 Reading response aloud...");
+        }
+      };
+
+      // Send Location to Authority / WhatsApp
+      const handleSendGPSLocation = () => {
+        const mapUrl = `https://www.google.com/maps?q=${currentCity.lat},${currentCity.lng}`;
+        const msg = `🚨 EMERGENCY SOS ALERT - AAPDASATHI 🚨\nI AM IN DANGER AND NEED RESCUE!\n👤 Name: ${profile.name}\n📞 Phone: ${profile.phone}\n🩸 Blood Group: ${profile.bloodGroup}\n📍 Location: ${currentCity.name}\n🗺️ Google Maps: ${mapUrl}\nSent via AapdaSathi App`;
+        
+        const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+        window.open(waUrl, "_blank");
+        showToast("📍 Emergency alert generated with live GPS pin!");
+      };
+
+      // GPS Live Detection
+      const handleDetectGPS = () => {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const detected = {
+                name: `GPS: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`,
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude
+              };
+              setCurrentCity(detected);
+              setCityModalOpen(false);
+              showToast("📍 Exact GPS coordinates updated!");
+            },
+            () => {
+              showToast("GPS permission denied; keeping selected region.");
+            }
+          );
+        }
+      };
+
+      // Profile Photo Upload Handler
+      const handlePhotoChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            setProfile(p => ({ ...p, photo: ev.target.result }));
+            showToast("📷 Profile photo updated!");
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+
+      return (
+        <div className="w-full max-w-[440px] mx-auto min-h-screen bg-slate-50 flex flex-col relative shadow-2xl overflow-hidden sm:rounded-[36px] border border-slate-700/30">
+
+          {/* FULLSCREEN FLASH STROBE OVERLAY */}
+          {strobeActive && (
+            <div 
+              onClick={() => setStrobeActive(false)}
+              className="fixed inset-0 z-50 strobe-mode flex flex-col items-center justify-center cursor-pointer p-6"
+            >
+              <div className="bg-black/90 text-white font-black text-sm px-6 py-3 rounded-full shadow-2xl border-2 border-white tracking-wider">
+                🛑 TAP ANYWHERE TO STOP STROBE
+              </div>
+            </div>
+          )}
+
+          {/* TOP PHONE STATUS BAR (Simulated Matching Screenshot) */}
+          <div className="bg-white px-5 pt-3 pb-1 flex items-center justify-between text-xs font-bold text-slate-800 z-30 select-none">
+            <span className="font-extrabold text-[13px] tracking-tight">9:41</span>
+            <div className="w-2.5 h-2.5 bg-black rounded-full shadow-sm"></div>
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.18 19.58 10.54 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+              <span className="font-extrabold text-[10px]">VoWiFi</span>
+              <span className="font-extrabold text-[10px]">100%</span>
+            </div>
+          </div>
+
+          {/* TOAST POPUP */}
+          {toast && (
+            <div className="absolute top-12 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 border border-slate-700 animate-bounce">
+              {toast}
+            </div>
+          )}
+
+          {/* =========================================================================
+               VIEW 1: HOME SCREEN (EXACT COPY OF REFERENCE IMAGE)
+               ========================================================================= */}
+          {screen === 'home' && (
+            <div className="flex-1 overflow-y-auto pb-24 no-scrollbar">
+
+              {/* Main App Header */}
+              <header className="bg-white px-4 py-2.5 flex items-center justify-between border-b border-slate-100 sticky top-0 z-20">
+                <button onClick={() => setAlertsOpen(true)} className="p-1.5 rounded-lg text-slate-700 hover:bg-slate-50">
+                  <svg className="w-6 h-6 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+
+                {/* Brand Logo with Shield & 3 People Silhouette */}
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-900 to-blue-700 flex items-center justify-center text-white shadow-md shadow-blue-900/30">
+                    <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                      <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 6a2 2 0 114 0 2 2 0 01-4 0zm6 9.5c0 .83-.67 1.5-1.5 1.5h-7c-.83 0-1.5-.67-1.5-1.5 0-2.33 3.33-3.5 5-3.5s5 1.17 5 3.5z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h1 className="font-extrabold text-slate-900 text-base leading-none tracking-tight">AapdaSathi</h1>
+                    <span className="text-[10px] text-slate-400 font-semibold tracking-tight">Your Safety, Our Priority</span>
+                  </div>
+                </div>
+
+                <button onClick={() => setAlertsOpen(true)} className="p-1.5 rounded-lg text-slate-700 relative hover:bg-slate-50">
+                  <svg className="w-6 h-6 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+              </header>
+
+              {/* Location & System Status Bar */}
+              <div className="px-4 py-2.5 flex items-center justify-between gap-2">
+                <button 
+                  onClick={() => setCityModalOpen(true)}
+                  className="bg-white border border-slate-200/80 rounded-xl px-3 py-1.5 flex items-center gap-1.5 shadow-sm hover:border-slate-300 max-w-[62%]"
+                >
+                  <svg className="w-3.5 h-3.5 text-slate-600 fill-none stroke-current stroke-2 shrink-0" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span className="text-xs font-bold text-slate-800 truncate">{currentCity.name}</span>
+                  <svg className="w-3 h-3 text-slate-400 stroke-current stroke-2 fill-none shrink-0" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+
+                <div className="bg-white border border-slate-200/80 rounded-xl px-2.5 py-1 flex items-center gap-1.5 shadow-sm">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <div className="leading-tight text-left">
+                    <div className="text-[11px] font-extrabold text-emerald-600">Online</div>
+                    <div className="text-[9px] font-medium text-slate-400">All systems active</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Red Gradient Danger SOS Card */}
+              <div className="mx-4 my-1.5 rounded-[22px] bg-gradient-to-r from-red-500 via-rose-500 to-red-600 p-4 text-white shadow-xl shadow-red-500/25 relative overflow-hidden">
+                <div className="flex items-center gap-3 mb-3 relative z-10">
+                  {/* Flashing SOS Avatar */}
+                  <div className="w-12 h-12 rounded-full bg-white flex flex-col items-center justify-center shadow-lg shrink-0">
+                    <span className="text-xl leading-none animate-bounce">🚨</span>
+                    <span className="text-[8.5px] font-black text-red-600 leading-none mt-0.5 tracking-wider">SOS</span>
+                  </div>
+                  <div>
+                    <div className="text-[9.5px] font-extrabold uppercase tracking-wider text-red-100">EMERGENCY ASSISTANCE</div>
+                    <h2 className="text-lg font-black tracking-tight leading-tight">Are you in danger?</h2>
+                    <p className="text-[11px] text-red-100 font-medium leading-snug">Get immediate help and step-by-step guidance</p>
+                  </div>
+                </div>
+
+                <button 
+                  onClick={() => setSosModalOpen(true)}
+                  className="w-full py-2.5 px-4 bg-white text-red-600 font-extrabold text-sm rounded-full flex items-center justify-center gap-2 shadow-md hover:bg-red-50 active:scale-98 transition-all"
+                >
+                  <svg className="w-4 h-4 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+                  <span>I'M IN DANGER</span>
+                  <span className="text-base">➔</span>
+                </button>
+              </div>
+
+              {/* Quick Actions (2x2 Grid) */}
+              <div className="px-4 pt-3 pb-1">
+                <div className="flex items-center justify-between mb-2.5">
+                  <h3 className="font-extrabold text-slate-900 text-sm">Quick Actions</h3>
+                  <button onClick={() => setScreen('learn')} className="text-xs font-bold text-blue-600">View all &gt;</button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {/* Action 1: Ask AapdaSathi */}
+                  <div 
+                    onClick={() => setScreen('ai')}
+                    className="p-3 bg-white border border-slate-100 rounded-2xl flex items-center gap-2.5 shadow-sm hover:shadow-md cursor-pointer active:scale-98 transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                      <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 15h.01M16 15h.01M9 18h6"/></svg>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-extrabold text-slate-900 text-xs leading-tight">Ask AapdaSathi</h4>
+                      <p className="text-[10px] font-semibold text-slate-400">AI Assistant</p>
+                      <p className="text-[9.5px] text-slate-400 truncate">Describe your situation</p>
+                    </div>
+                    <span className="text-slate-300 text-xs font-bold">&gt;</span>
+                  </div>
+
+                  {/* Action 2: Safe Places */}
+                  <div 
+                    onClick={() => setScreen('map')}
+                    className="p-3 bg-white border border-slate-100 rounded-2xl flex items-center gap-2.5 shadow-sm hover:shadow-md cursor-pointer active:scale-98 transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                      <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-extrabold text-slate-900 text-xs leading-tight">Safe Places</h4>
+                      <p className="text-[10px] font-semibold text-slate-400">Nearby Shelters</p>
+                      <p className="text-[9.5px] text-slate-400 truncate">Find safe places near you</p>
+                    </div>
+                    <span className="text-slate-300 text-xs font-bold">&gt;</span>
+                  </div>
+
+                  {/* Action 3: Emergency Kit */}
+                  <div 
+                    onClick={() => setScreen('kit')}
+                    className="p-3 bg-white border border-slate-100 rounded-2xl flex items-center gap-2.5 shadow-sm hover:shadow-md cursor-pointer active:scale-98 transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+                      <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10z"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M8 10h8v4H8z"/></svg>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-extrabold text-slate-900 text-xs leading-tight">Emergency Kit</h4>
+                      <p className="text-[10px] font-semibold text-slate-400">Be Prepared</p>
+                      <p className="text-[9.5px] text-slate-400 truncate">Check your essentials</p>
+                    </div>
+                    <span className="text-slate-300 text-xs font-bold">&gt;</span>
+                  </div>
+
+                  {/* Action 4: Learn & Prepare */}
+                  <div 
+                    onClick={() => setScreen('learn')}
+                    className="p-3 bg-white border border-slate-100 rounded-2xl flex items-center gap-2.5 shadow-sm hover:shadow-md cursor-pointer active:scale-98 transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                      <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-extrabold text-slate-900 text-xs leading-tight">Learn & Prepare</h4>
+                      <p className="text-[10px] font-semibold text-slate-400">Stay Ready</p>
+                      <p className="text-[9.5px] text-slate-400 truncate">Guides & checklists</p>
+                    </div>
+                    <span className="text-slate-300 text-xs font-bold">&gt;</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Know What To Do (Disaster Carousel) */}
+              <div className="pt-3 pb-1">
+                <div className="px-4 flex items-center justify-between mb-2">
+                  <h3 className="font-extrabold text-slate-900 text-sm">Know What To Do</h3>
+                  <button onClick={() => setScreen('learn')} className="text-xs font-bold text-blue-600">Learn more &gt;</button>
+                </div>
+
+                <div className="flex gap-2.5 overflow-x-auto px-4 pb-2 no-scrollbar">
+                  {Object.values(DISASTERS).map(d => (
+                    <div 
+                      key={d.id}
+                      onClick={() => {
+                        setActiveDisaster(d.id);
+                        setDisasterTab('during');
+                        setScreen('disaster-detail');
+                      }}
+                      className="flex flex-col items-center min-w-[72px] cursor-pointer active:scale-95 transition-all"
+                    >
+                      <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${d.gradient} flex items-center justify-center shadow-md mb-1.5`}>
+                        {d.icon}
+                      </div>
+                      <span className="text-[11px] font-extrabold text-slate-800 text-center leading-tight">{d.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Safety Status Card */}
+              <div className="px-4 pt-2">
+                <div 
+                  onClick={() => setScreen('safety')}
+                  className="bg-slate-900 rounded-2xl p-3.5 text-white shadow-lg cursor-pointer hover:bg-slate-800 transition-all"
+                >
+                  <div className="flex items-center justify-between mb-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                        <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-extrabold text-sm text-white">Safety Status</span>
+                          <span className="bg-emerald-500 text-white text-[9.5px] font-black px-2 py-0.5 rounded-full tracking-wider">READY</span>
+                        </div>
+                        <p className="text-[10.5px] text-slate-400 font-medium">Your emergency system is prepared</p>
+                      </div>
+                    </div>
+                    <span className="text-slate-400 text-sm font-bold">&gt;</span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+                    <div className="flex items-center gap-1 text-[10px] font-bold text-slate-300 bg-slate-800/80 px-2 py-1 rounded-full">
+                      <span className="text-emerald-400">✔</span> Offline Pack Downloaded
+                    </div>
+                    <div className="flex items-center gap-1 text-[10px] font-bold text-slate-300 bg-slate-800/80 px-2 py-1 rounded-full">
+                      <span className="text-emerald-400">✔</span> SOS Contacts Configured
+                    </div>
+                    <div className="flex items-center gap-1 text-[10px] font-bold text-slate-300 bg-slate-800/80 px-2 py-1 rounded-full">
+                      <span className="text-emerald-400">✔</span> Location Services Enabled
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          )}
+
+          {/* =========================================================================
+               VIEW 2: SAFE PLACES & MAP SCREEN
+               ========================================================================= */}
+          {screen === 'map' && (
+            <div className="flex-1 flex flex-col bg-slate-50 overflow-hidden pb-20">
+              <div className="bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <button onClick={() => setScreen('home')} className="p-1 rounded-full bg-slate-100 text-slate-700">
+                    <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <h2 className="font-extrabold text-base text-slate-900">Safe Places & Map</h2>
+                </div>
+                <button onClick={handleDetectGPS} className="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
+                  📍 Re-Detect GPS
+                </button>
+              </div>
+
+              {/* Map Container */}
+              <div className="h-64 w-full relative bg-slate-200">
+                <div ref={mapContainerRef} className="w-full h-full"></div>
+              </div>
+
+              {/* Shelters List below Map */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar">
+                <div className="flex justify-between items-center mb-1">
+                  <h3 className="font-extrabold text-sm text-slate-900">Nearby Safe Shelters & Hospitals</h3>
+                  <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">4 Verified Open</span>
+                </div>
+
+                <div className="p-3.5 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h4 className="font-extrabold text-xs text-slate-900">District Multi-Speciality Govt Hospital</h4>
+                      <p className="text-[11px] text-slate-500">Civil Lines Trauma Emergency Block</p>
+                    </div>
+                    <span className="text-[11px] font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">0.6 km</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                    <span className="text-emerald-600 font-bold">● 94 ICU Beds Ready</span>
+                    <a href="tel:0120-2829000" className="px-3 py-1 bg-blue-600 text-white font-bold rounded-lg">📞 Call Hospital</a>
+                  </div>
+                </div>
+
+                <div className="p-3.5 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h4 className="font-extrabold text-xs text-slate-900">Mahatma Gandhi Community Relief Shelter</h4>
+                      <p className="text-[11px] text-slate-500">Sector 14 Indoor Community Stadium</p>
+                    </div>
+                    <span className="text-[11px] font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">0.9 km</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                    <span className="text-emerald-600 font-bold">● 450 Free Slots (Food/Power)</span>
+                    <a href="tel:1077" className="px-3 py-1 bg-emerald-600 text-white font-bold rounded-lg">📞 Contact DEOC</a>
+                  </div>
+                </div>
+
+                <div className="p-3.5 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h4 className="font-extrabold text-xs text-slate-900">8th Battalion NDRF Base Station</h4>
+                      <p className="text-[11px] text-slate-500">Disaster Quick Response & Boats Unit</p>
+                    </div>
+                    <span className="text-[11px] font-black text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">1.4 km</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                    <span className="text-purple-600 font-bold">● Rescue Inflatable Boats Ready</span>
+                    <a href="tel:1070" className="px-3 py-1 bg-purple-600 text-white font-bold rounded-lg">📞 Call NDRF</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================================
+               VIEW 3: ASK AAPDASATHI (AI ASSISTANT CHAT)
+               ========================================================================= */}
+          {screen === 'ai' && (
+            <div className="flex-1 flex flex-col bg-slate-50 overflow-hidden pb-20">
+              <div className="bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <button onClick={() => setScreen('home')} className="p-1 rounded-full bg-slate-100 text-slate-700">
+                    <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs">🤖</div>
+                    <div>
+                      <h2 className="font-extrabold text-sm text-slate-900 leading-none">Ask AapdaSathi AI</h2>
+                      <span className="text-[10px] text-emerald-600 font-bold">● Active Disaster Assistant</span>
+                    </div>
+                  </div>
+                </div>
+                <button onClick={() => setAiMessages([{ id: 1, sender: 'bot', text: "Conversation reset. How can I assist with your safety?" }])} className="text-xs font-bold text-slate-400">Clear</button>
+              </div>
+
+              {/* Messages Container */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
+                {aiMessages.map(msg => (
+                  <div key={msg.id} className={`flex gap-2 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                    {msg.sender === 'bot' && (
+                      <div className="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shrink-0 mt-1">🤖</div>
+                    )}
+                    <div className={`p-3.5 rounded-2xl max-w-[85%] text-xs leading-relaxed ${msg.sender === 'user' ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none shadow-sm'}`}>
+                      <div className="whitespace-pre-line font-medium">{msg.text}</div>
+                      {msg.sender === 'bot' && (
+                        <button onClick={() => speakText(msg.text)} className="mt-2 text-[10px] font-bold text-blue-600 flex items-center gap-1">
+                          🔊 Listen
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {isTyping && (
+                  <div className="flex gap-2 items-center text-xs text-slate-400 p-2">
+                    <span className="animate-bounce">●</span><span className="animate-bounce delay-100">●</span><span className="animate-bounce delay-200">●</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Suggestion Chips */}
+              <div className="flex gap-1.5 overflow-x-auto px-4 py-1.5 no-scrollbar bg-white border-t border-slate-100">
+                <button onClick={() => handleSendAI("Earthquake happening right now! What to do?")} className="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-full whitespace-nowrap">🚨 Earthquake now</button>
+                <button onClick={() => handleSendAI("First aid treatment for burns")} className="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-full whitespace-nowrap">🩹 Burn treatment</button>
+                <button onClick={() => handleSendAI("Flood water entering home")} className="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-full whitespace-nowrap">🌊 Water in house</button>
+                <button onClick={() => handleSendAI("LPG Gas cylinder leak smell")} className="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-full whitespace-nowrap">⚠️ Gas leak</button>
+              </div>
+
+              {/* Chat Input Bar */}
+              <div className="p-3 bg-white border-t border-slate-100 flex items-center gap-2">
+                <input 
+                  type="text"
+                  value={aiInput}
+                  onChange={e => setAiInput(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && handleSendAI()}
+                  placeholder="Describe your situation or emergency..."
+                  className="flex-1 bg-slate-100 border border-transparent focus:border-blue-500 rounded-full px-4 py-2 text-xs outline-none text-slate-800"
+                />
+                <button onClick={() => handleSendAI()} className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">
+                  ➔
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================================
+               VIEW 4: EMERGENCY KIT (EDITABLE BY USER & CODE)
+               ========================================================================= */}
+          {screen === 'kit' && (
+            <div className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <button onClick={() => setScreen('home')} className="p-1 rounded-full bg-white border border-slate-200 text-slate-700">
+                    <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <h2 className="font-extrabold text-base text-slate-900">Emergency Go-Bag Kit</h2>
+                </div>
+              </div>
+
+              {/* Kit Switcher Tabs */}
+              <div className="flex gap-2 overflow-x-auto pb-3 no-scrollbar">
+                {Object.keys(kitsData).map(k => (
+                  <button 
+                    key={k}
+                    onClick={() => setActiveKit(k)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold capitalize whitespace-nowrap transition-all ${activeKit === k ? 'bg-orange-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}`}
+                  >
+                    🎒 {kitsData[k].title}
+                  </button>
+                ))}
+              </div>
+
+              {/* Checklist */}
+              <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h3 className="font-extrabold text-sm text-slate-900">{kitsData[activeKit].title}</h3>
+                    <p className="text-[11px] text-slate-400">{kitsData[activeKit].subtitle}</p>
+                  </div>
+                  <span className="text-xs font-black text-orange-600">
+                    {kitsData[activeKit].items.filter(i => i.packed).length}/{kitsData[activeKit].items.length} Packed
+                  </span>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-slate-100">
+                  {kitsData[activeKit].items.map(it => (
+                    <div 
+                      key={it.id} 
+                      onClick={() => toggleKitItem(activeKit, it.id)}
+                      className={`p-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-all ${it.packed ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-700'}`}
+                    >
+                      <input 
+                        type="checkbox" 
+                        checked={it.packed} 
+                        onChange={() => {}}
+                        className="w-4 h-4 rounded text-emerald-600 pointer-events-none" 
+                      />
+                      <span className={`text-xs font-bold flex-1 ${it.packed ? 'line-through opacity-70' : ''}`}>{it.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================================
+               VIEW 5: LEARN & PREPARE / DISASTER DETAIL
+               ========================================================================= */}
+          {screen === 'learn' && (
+            <div className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar">
+              <div className="flex items-center gap-2 mb-4">
+                <button onClick={() => setScreen('home')} className="p-1 rounded-full bg-white border border-slate-200 text-slate-700">
+                  <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <h2 className="font-extrabold text-base text-slate-900">Learn & Prepare</h2>
+              </div>
+
+              <div className="space-y-3">
+                {Object.values(DISASTERS).map(d => (
+                  <div 
+                    key={d.id}
+                    onClick={() => {
+                      setActiveDisaster(d.id);
+                      setDisasterTab('during');
+                      setScreen('disaster-detail');
+                    }}
+                    className="p-3.5 bg-white border border-slate-200/80 rounded-2xl flex items-center gap-3 shadow-sm hover:shadow-md cursor-pointer"
+                  >
+                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${d.gradient} flex items-center justify-center text-white shrink-0`}>
+                      {d.icon}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-extrabold text-sm text-slate-900">{d.name}</h4>
+                        <span className="text-[10px] font-bold px-2 py-0.5 bg-slate-100 text-slate-600 rounded">{d.badge}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 line-clamp-1">{d.tagline}</p>
+                    </div>
+                    <span className="text-slate-300 font-bold">➔</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* DISASTER DETAIL VIEW */}
+          {screen === 'disaster-detail' && (
+            <div className="flex-1 overflow-y-auto pb-24 no-scrollbar bg-slate-50">
+              <div className="bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between sticky top-0 z-20">
+                <div className="flex items-center gap-2">
+                  <button onClick={() => setScreen('home')} className="p-1 rounded-full bg-slate-100 text-slate-700">
+                    <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <h2 className="font-extrabold text-base text-slate-900">{DISASTERS[activeDisaster].name} Survival Guide</h2>
+                </div>
+                <button onClick={() => speakText(DISASTERS[activeDisaster].tagline)} className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg">🔊 Listen</button>
+              </div>
+
+              {/* Hero Banner */}
+              <div className={`p-5 bg-gradient-to-br ${DISASTERS[activeDisaster].gradient} text-white`}>
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-white/20">{DISASTERS[activeDisaster].badge}</span>
+                <h1 className="text-2xl font-black mt-1 mb-0.5">{DISASTERS[activeDisaster].name}</h1>
+                <p className="text-xs text-white/90">{DISASTERS[activeDisaster].tagline}</p>
+              </div>
+
+              {/* Phase Tabs */}
+              <div className="flex bg-white border-b border-slate-200">
+                {['during', 'before', 'after', 'dos'].map(tab => (
+                  <button 
+                    key={tab}
+                    onClick={() => setDisasterTab(tab)}
+                    className={`flex-1 py-2.5 text-xs font-extrabold uppercase transition-all ${disasterTab === tab ? 'border-b-2 border-blue-600 text-blue-600' : 'text-slate-400'}`}
+                  >
+                    {tab === 'dos' ? 'Dos & Don\'ts' : tab}
+                  </button>
+                ))}
+              </div>
+
+              {/* Content */}
+              <div className="p-4 space-y-2.5">
+                {disasterTab === 'dos' ? (
+                  <div className="space-y-3">
+                    <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl">
+                      <h4 className="text-xs font-black text-emerald-800 uppercase mb-1.5">✅ CRITICAL DOS</h4>
+                      <ul className="text-xs text-emerald-700 space-y-1 list-disc pl-4">
+                        {DISASTERS[activeDisaster].dos.map((item, i) => <li key={i}>{item}</li>)}
+                      </ul>
+                    </div>
+                    <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl">
+                      <h4 className="text-xs font-black text-red-800 uppercase mb-1.5">❌ DEADLY DON'TS</h4>
+                      <ul className="text-xs text-red-700 space-y-1 list-disc pl-4">
+                        {DISASTERS[activeDisaster].donts.map((item, i) => <li key={i}>{item}</li>)}
+                      </ul>
+                    </div>
+                  </div>
+                ) : (
+                  DISASTERS[activeDisaster][disasterTab].map((step, idx) => (
+                    <div key={idx} className="p-3.5 bg-white border border-slate-200/80 rounded-2xl shadow-sm text-xs text-slate-800 font-medium leading-relaxed">
+                      <strong className="text-blue-600">{idx + 1}.</strong> {step}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================================
+               VIEW 6: SAFETY STATUS & OFFLINE CACHE
+               ========================================================================= */}
+          {screen === 'safety' && (
+            <div className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar">
+              <div className="flex items-center gap-2 mb-4">
+                <button onClick={() => setScreen('home')} className="p-1 rounded-full bg-white border border-slate-200 text-slate-700">
+                  <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <h2 className="font-extrabold text-base text-slate-900">Safety Status & Diagnostics</h2>
+              </div>
+
+              <div className="p-4 bg-gradient-to-br from-slate-900 to-blue-950 rounded-2xl text-white shadow-lg mb-4 space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-[11px] font-bold text-blue-300 uppercase">Emergency Preparedness</span>
+                  <span className="bg-emerald-500 text-white text-xs font-black px-2.5 py-0.5 rounded-full">READY</span>
+                </div>
+                <div className="text-3xl font-black">95%</div>
+                <p className="text-xs text-slate-300">All emergency protocols & local data cached locally.</p>
+              </div>
+
+              <div className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-sm space-y-3 mb-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">🗺️</span>
+                  <div>
+                    <h4 className="font-extrabold text-xs text-slate-900">Offline Emergency Map Cache</h4>
+                    <p className="text-[11px] text-slate-400">Navigate safe shelters without internet</p>
+                  </div>
+                </div>
+                <button onClick={() => showToast("✅ Offline Map Tiles for your region are cached!")} className="w-full py-2.5 bg-blue-600 text-white font-bold text-xs rounded-xl">
+                  Cache Current Region Map Tiles
+                </button>
+              </div>
+
+              <div className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-sm space-y-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">📍</span>
+                  <div>
+                    <h4 className="font-extrabold text-xs text-slate-900">GPS Location Services</h4>
+                    <p className="text-[11px] text-slate-400">High accuracy real-time coordinates</p>
+                  </div>
+                </div>
+                <button onClick={handleDetectGPS} className="w-full py-2.5 bg-slate-100 text-slate-800 font-bold text-xs rounded-xl">
+                  Test GPS Calibration
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================================
+               VIEW 7: PERSONAL PROFILE
+               ========================================================================= */}
+          {screen === 'profile' && (
+            <div className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar">
+              <div className="flex items-center gap-2 mb-4">
+                <button onClick={() => setScreen('home')} className="p-1 rounded-full bg-white border border-slate-200 text-slate-700">
+                  <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <h2 className="font-extrabold text-base text-slate-900">Personal Safety Profile</h2>
+              </div>
+
+              {/* Avatar Upload */}
+              <div className="flex flex-col items-center mb-5">
+                <div className="w-20 h-20 rounded-full bg-blue-100 border-2 border-white shadow-md relative flex items-center justify-center overflow-hidden">
+                  {profile.photo ? (
+                    <img src={profile.photo} className="w-full h-full object-cover" alt="Profile" />
+                  ) : (
+                    <span className="text-2xl font-black text-blue-700">{profile.name.slice(0, 2).toUpperCase()}</span>
+                  )}
+                  <label htmlFor="pPhoto" className="absolute bottom-0 right-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs cursor-pointer border border-white">
+                    📷
+                  </label>
+                  <input type="file" id="pPhoto" accept="image/*" onChange={handlePhotoChange} className="hidden" />
+                </div>
+                <span className="text-[11px] text-slate-400 font-medium mt-1">Tap camera to upload photo</span>
+              </div>
+
+              {/* Form Details */}
+              <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
+                <div>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Full Name</label>
+                  <input 
+                    type="text" 
+                    value={profile.name} 
+                    onChange={e => setProfile({ ...profile, name: e.target.value })} 
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Gender</label>
+                    <select 
+                      value={profile.gender} 
+                      onChange={e => setProfile({ ...profile, gender: e.target.value })} 
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none"
+                    >
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Blood Group</label>
+                    <select 
+                      value={profile.bloodGroup} 
+                      onChange={e => setProfile({ ...profile, bloodGroup: e.target.value })} 
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none"
+                    >
+                      <option value="O+">O+</option>
+                      <option value="O-">O-</option>
+                      <option value="A+">A+</option>
+                      <option value="A-">A-</option>
+                      <option value="B+">B+</option>
+                      <option value="B-">B-</option>
+                      <option value="AB+">AB+</option>
+                      <option value="AB-">AB-</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Phone Number</label>
+                  <input 
+                    type="tel" 
+                    value={profile.phone} 
+                    onChange={e => setProfile({ ...profile, phone: e.target.value })} 
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Email ID</label>
+                  <input 
+                    type="email" 
+                    value={profile.email} 
+                    onChange={e => setProfile({ ...profile, email: e.target.value })} 
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase">Medical Notes & Allergies</label>
+                  <input 
+                    type="text" 
+                    value={profile.medicalNotes} 
+                    onChange={e => setProfile({ ...profile, medicalNotes: e.target.value })} 
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none"
+                  />
+                </div>
+
+                <button 
+                  onClick={() => showToast("✅ Personal Profile saved successfully!")}
+                  className="w-full py-2.5 bg-blue-600 text-white font-extrabold text-xs rounded-xl shadow-md"
+                >
+                  Save Profile Changes
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================================
+               FIXED 4-TAB BOTTOM NAVIGATION BAR (MATCHING SCREENSHOT)
+               ========================================================================= */}
+          <nav className="bg-white border-t border-slate-100 flex items-center justify-around py-2 fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 shadow-lg">
+            <button 
+              onClick={() => setScreen('home')}
+              className={`flex flex-col items-center gap-1 transition-all ${screen === 'home' ? 'text-blue-600 font-black' : 'text-slate-400 font-bold'}`}
+            >
+              <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span className="text-[10px]">Home</span>
+            </button>
+
+            <button 
+              onClick={() => setScreen('map')}
+              className={`flex flex-col items-center gap-1 transition-all ${screen === 'map' ? 'text-blue-600 font-black' : 'text-slate-400 font-bold'}`}
+            >
+              <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+              <span className="text-[10px]">Map</span>
+            </button>
+
+            <button 
+              onClick={() => setScreen('ai')}
+              className={`flex flex-col items-center gap-1 transition-all ${screen === 'ai' ? 'text-blue-600 font-black' : 'text-slate-400 font-bold'}`}
+            >
+              <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 15h.01M16 15h.01M9 18h6"/></svg>
+              <span className="text-[10px]">AI Assistant</span>
+            </button>
+
+            <button 
+              onClick={() => setScreen('profile')}
+              className={`flex flex-col items-center gap-1 transition-all ${screen === 'profile' ? 'text-blue-600 font-black' : 'text-slate-400 font-bold'}`}
+            >
+              <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span className="text-[10px]">Profile</span>
+            </button>
+          </nav>
+
+          {/* =========================================================================
+               MODAL 1: "ARE YOU IN DANGER?" (3 SOS OPTIONS - NO SIREN)
+               ========================================================================= */}
+          {sosModalOpen && (
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+              <div className="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl animate-fadeIn">
+                <div className="flex justify-between items-center pb-2 border-b border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <span className="text-2xl">🚨</span>
+                    <div>
+                      <h3 className="font-black text-red-600 text-base">EMERGENCY ASSISTANCE</h3>
+                      <p className="text-[11px] text-slate-400">Choose emergency action</p>
+                    </div>
+                  </div>
+                  <button onClick={() => setSosModalOpen(false)} className="w-7 h-7 bg-slate-100 rounded-full text-slate-600 font-bold">✕</button>
+                </div>
+
+                <div className="space-y-2.5">
+                  {/* OPTION 1: SEND LOCATION */}
+                  <div 
+                    onClick={handleSendGPSLocation}
+                    className="p-3.5 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-red-100 transition-all"
+                  >
+                    <span className="text-2xl">📍</span>
+                    <div className="flex-1">
+                      <h4 className="font-black text-xs text-red-700">1. Send Live GPS Location</h4>
+                      <p className="text-[11px] text-red-600/90">Instant alert with coordinates to authorities & family</p>
+                    </div>
+                    <span className="text-red-400 font-bold">➔</span>
+                  </div>
+
+                  {/* OPTION 2: SOS FLASHLIGHT STROBE ON/OFF */}
+                  <div 
+                    onClick={() => {
+                      setSosModalOpen(false);
+                      setStrobeActive(true);
+                      showToast("🚨 High-Visibility Screen Strobe Active!");
+                    }}
+                    className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-amber-100 transition-all"
+                  >
+                    <span className="text-2xl">🔦</span>
+                    <div className="flex-1">
+                      <h4 className="font-black text-xs text-amber-800">2. SOS Flashlight (Strobe On/Off)</h4>
+                      <p className="text-[11px] text-amber-700">Trigger high-frequency flashing screen for rescuers</p>
+                    </div>
+                    <span className="text-amber-400 font-bold">➔</span>
+                  </div>
+
+                  {/* OPTION 3: ALL EMERGENCY CONTACTS IN INDIA */}
+                  <div 
+                    onClick={() => {
+                      setSosModalOpen(false);
+                      setContactsModalOpen(true);
+                    }}
+                    className="p-3.5 bg-blue-50 border border-blue-200 rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-blue-100 transition-all"
+                  >
+                    <span className="text-2xl">📞</span>
+                    <div className="flex-1">
+                      <h4 className="font-black text-xs text-blue-800">3. All Emergency Contacts in India</h4>
+                      <p className="text-[11px] text-blue-700">Direct 1-tap call to 112, 100, 101, 108 & NDRF</p>
+                    </div>
+                    <span className="text-blue-400 font-bold">➔</span>
+                  </div>
+                </div>
+
+                <a href="tel:112" className="w-full py-3 bg-red-600 text-white font-black text-xs rounded-full flex items-center justify-center gap-2 shadow-lg">
+                  📞 DIAL 112 (NATIONAL EMERGENCY)
+                </a>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================================
+               MODAL 2: ALL EMERGENCY CONTACTS DIRECTORY
+               ========================================================================= */}
+          {contactsModalOpen && (
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+              <div className="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 space-y-3 shadow-2xl max-h-[85vh] flex flex-col animate-fadeIn">
+                <div className="flex justify-between items-center pb-2 border-b border-slate-100">
+                  <h3 className="font-black text-slate-900 text-base">🇮🇳 All Emergency Contacts in India</h3>
+                  <button onClick={() => setContactsModalOpen(false)} className="w-7 h-7 bg-slate-100 rounded-full text-slate-600 font-bold">✕</button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto space-y-2 no-scrollbar pr-1">
+                  {EMERGENCY_CONTACTS.map(c => (
+                    <div key={c.number} className="p-3 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-xl">{c.icon}</span>
+                        <div>
+                          <div className="font-extrabold text-xs text-slate-900">{c.name}</div>
+                          <span className="text-[10px] font-black text-red-600 bg-red-50 px-1.5 py-0.5 rounded">{c.number}</span>
+                          <p className="text-[10px] text-slate-400 mt-0.5">{c.desc}</p>
+                        </div>
+                      </div>
+                      <a href={`tel:${c.number}`} className="px-3 py-1.5 bg-emerald-600 text-white font-bold text-xs rounded-full">
+                        📞 Call
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================================
+               MODAL 3: CITY SWITCHER MODAL
+               ========================================================================= */}
+          {cityModalOpen && (
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+              <div className="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 space-y-3 shadow-2xl animate-fadeIn">
+                <div className="flex justify-between items-center pb-2 border-b border-slate-100">
+                  <h3 className="font-black text-slate-900 text-sm">📍 Select Emergency Region</h3>
+                  <button onClick={() => setCityModalOpen(false)} className="w-7 h-7 bg-slate-100 rounded-full text-slate-600 font-bold">✕</button>
+                </div>
+
+                <button onClick={handleDetectGPS} className="w-full py-2.5 bg-blue-50 border border-blue-200 text-blue-700 font-bold text-xs rounded-xl flex items-center justify-center gap-2">
+                  📍 Detect My Exact Live GPS Location
+                </button>
+
+                <div className="space-y-1.5 max-h-56 overflow-y-auto no-scrollbar">
+                  {PRESET_CITIES.map(c => (
+                    <button 
+                      key={c.name}
+                      onClick={() => {
+                        setCurrentCity(c);
+                        setCityModalOpen(false);
+                        showToast(`📍 Region switched to ${c.name}`);
+                      }}
+                      className="w-full p-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-left text-xs font-bold text-slate-800"
+                    >
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================================
+               MODAL 4: ACTIVE ALERTS DRAWER
+               ========================================================================= */}
+          {alertsOpen && (
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+              <div className="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 space-y-3 shadow-2xl animate-fadeIn">
+                <div className="flex justify-between items-center pb-2 border-b border-slate-100">
+                  <h3 className="font-black text-slate-900 text-sm">🔔 Emergency Bulletins</h3>
+                  <button onClick={() => setAlertsOpen(false)} className="w-7 h-7 bg-slate-100 rounded-full text-slate-600 font-bold">✕</button>
+                </div>
+
+                <div className="p-3 bg-red-50 border border-red-200 rounded-2xl space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-[9px] font-black bg-red-600 text-white px-1.5 py-0.5 rounded">ORANGE ALERT</span>
+                    <span className="text-[10px] text-slate-400">10m ago</span>
+                  </div>
+                  <h4 className="text-xs font-bold text-red-900">Heavy Rainfall & Inundation Warning</h4>
+                  <p className="text-[11px] text-red-800">IMD forecasts severe rain & waterlogging in low-lying areas of NCR.</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    // Render React Application
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+/**
+ * AapdaSathi - Safe Places & Interactive Map Styling
+ */
+
+.map-screen-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+.map-viewport-container {
+  height: 300px;
+  width: 100%;
+  position: relative;
+  background: #e2e8f0;
+  z-index: 1;
+}
+
+#safePlacesMap {
+  width: 100%;
+  height: 100%;
+}
+
+/* User Location Pin with Ripple */
+.user-location-pin {
+  position: relative;
+}
+
+.user-pulse-dot {
+  width: 14px;
+  height: 14px;
+  background-color: #2563eb;
+  border: 2.5px solid #ffffff;
+  border-radius: 50%;
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  box-shadow: 0 0 6px rgba(37, 99, 235, 0.6);
+}
+
+.user-pulse-ring {
+  width: 32px;
+  height: 32px;
+  background: rgba(37, 99, 235, 0.3);
+  border-radius: 50%;
+  animation: pulseUserRing 1.8s infinite;
+}
+
+@keyframes pulseUserRing {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Map Floating Overlays */
+.map-floating-controls {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.map-action-fab {
+  background: #ffffff;
+  border: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  color: #1e293b;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.map-action-fab:active {
+  transform: scale(0.92);
+}
+
+.map-action-fab svg {
+  width: 20px;
+  height: 20px;
+}
+
+.map-action-fab.gps-fab {
+  color: #2563eb;
+}
+
+/* Category Filter Chips Bar */
+.map-filters-bar {
+  background: var(--card-bg);
+  padding: 10px 16px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.map-filters-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.map-filter-chip {
+  background: #f1f5f9;
+  border: 1px solid transparent;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-filter-chip.active {
+  background: #1e3a8a;
+  color: #ffffff;
+  border-color: #1e3a8a;
+  box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+}
+
+/* Shelters List Container below map */
+.shelters-list-section {
+  flex: 1;
+  padding: 14px 16px;
+  background: var(--bg-app);
+}
+
+.shelters-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.shelters-list-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.shelters-count-tag {
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+/* Individual Shelter Card */
+.shelter-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.shelter-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.shelter-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.shelter-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.shelter-dist-badge {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.shelter-address {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shelter-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.shelter-meta-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  color: #475569;
+}
+
+.shelter-meta-tag.green {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #a7f3d0;
+}
+
+.shelter-meta-tag.blue {
+  background: #eff6ff;
+  color: #1e40af;
+  border-color: #bfdbfe;
+}
+
+.shelter-actions-row {
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+}
+
+.shelter-btn-call {
+  flex: 1;
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.shelter-btn-call:hover {
+  background: #e2e8f0;
+}
+
+.shelter-btn-navigate {
+  flex: 1.2;
+  background: #1e3a8a;
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.shelter-btn-navigate:hover {
+  background: #1e40af;
+}

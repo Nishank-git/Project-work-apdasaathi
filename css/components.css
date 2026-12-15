@@ -1,0 +1,750 @@
+/**
+ * AapdaSathi - Core UI Components matching the reference design
+ */
+
+/* =========================================================================
+   1. APP HEADER
+   ========================================================================= */
+.app-header {
+  background: var(--card-bg);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+}
+
+.header-btn {
+  background: none;
+  border: none;
+  color: var(--text-main);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.15s;
+}
+
+.header-btn:hover {
+  background-color: var(--primary-light);
+}
+
+.header-btn svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.2px;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  background-color: var(--sos-red);
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand-shield-logo {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+}
+
+.brand-shield-logo svg {
+  width: 20px;
+  height: 20px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1e3a8a;
+  letter-spacing: -0.3px;
+  line-height: 1.1;
+}
+
+.brand-subtitle {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: -0.1px;
+}
+
+/* =========================================================================
+   2. LOCATION & SYSTEM STATUS BAR
+   ========================================================================= */
+.location-status-bar {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg-app);
+}
+
+.location-chip {
+  background: var(--card-bg);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  max-width: 60%;
+  transition: border-color 0.15s;
+}
+
+.location-chip:hover {
+  border-color: #cbd5e1;
+}
+
+.location-chip svg {
+  width: 14px;
+  height: 14px;
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.location-chip .chevron-icon {
+  width: 12px;
+  height: 12px;
+  color: #94a3b8;
+}
+
+.system-status-chip {
+  background: var(--card-bg);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 5px 9px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+.status-dot-pulse {
+  width: 7px;
+  height: 7px;
+  background-color: var(--safe-green);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+  animation: pulseGreen 2s infinite;
+}
+
+@keyframes pulseGreen {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.7; }
+}
+
+.status-chip-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.status-chip-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--safe-green);
+  line-height: 1.1;
+}
+
+.status-chip-desc {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+/* =========================================================================
+   3. EMERGENCY "ARE YOU IN DANGER?" BANNER
+   ========================================================================= */
+.emergency-danger-card {
+  margin: 4px 16px 14px;
+  background: var(--sos-gradient);
+  border-radius: var(--radius-xl);
+  padding: 16px 16px 14px;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-glow-red);
+}
+
+.emergency-danger-card::after {
+  content: "";
+  position: absolute;
+  right: -15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.danger-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.danger-siren-avatar {
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.siren-beacon-icon {
+  font-size: 20px;
+  line-height: 1;
+  animation: sirenFlash 1.5s infinite;
+}
+
+@keyframes sirenFlash {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px #ef4444); }
+  50% { transform: scale(1.15); filter: drop-shadow(0 0 8px #ef4444); }
+}
+
+.siren-sos-tag {
+  font-size: 9px;
+  font-weight: 800;
+  color: #dc2626;
+  line-height: 1;
+  margin-top: 1px;
+}
+
+.danger-content {
+  flex: 1;
+}
+
+.danger-badge-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 2px;
+}
+
+.danger-heading {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.danger-desc {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.3;
+}
+
+.danger-action-btn {
+  width: 100%;
+  background: #ffffff;
+  color: #dc2626;
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 10px 18px;
+  font-family: var(--font-heading);
+  font-size: 13.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.danger-action-btn:active {
+  transform: scale(0.97);
+}
+
+.danger-action-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* =========================================================================
+   4. QUICK ACTIONS GRID (2x2)
+   ========================================================================= */
+.section-container {
+  padding: 0 16px 16px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.2px;
+}
+
+.section-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2563eb;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.action-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 12px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s;
+  position: relative;
+}
+
+.action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: #cbd5e1;
+}
+
+.action-card:active {
+  transform: scale(0.97);
+}
+
+.action-icon-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.action-icon-circle svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* 4 distinct pastel color themes matching reference */
+.action-card.card-ai .action-icon-circle {
+  background: #eff6ff;
+  color: #2563eb;
+}
+.action-card.card-safe .action-icon-circle {
+  background: #ecfdf5;
+  color: #10b981;
+}
+.action-card.card-kit .action-icon-circle {
+  background: #fff7ed;
+  color: #ea580c;
+}
+.action-card.card-learn .action-icon-circle {
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+
+.action-card-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.action-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+
+.action-card-subtitle {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+.action-card-chevron {
+  width: 16px;
+  height: 16px;
+  color: #cbd5e1;
+  flex-shrink: 0;
+}
+
+/* =========================================================================
+   5. KNOW WHAT TO DO - DISASTER CAROUSEL
+   ========================================================================= */
+.disasters-carousel-wrapper {
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 2px 16px 8px;
+  display: flex;
+  gap: 10px;
+  scrollbar-width: none;
+}
+
+.disasters-carousel-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
+.disaster-mini-card {
+  min-width: 82px;
+  max-width: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.disaster-mini-card:active {
+  transform: scale(0.94);
+}
+
+.disaster-mini-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.disaster-mini-avatar svg {
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.disaster-mini-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+/* =========================================================================
+   6. SAFETY STATUS SUMMARY CARD
+   ========================================================================= */
+.safety-status-summary-card {
+  background: #0f172a;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-radius: var(--radius-xl);
+  padding: 14px 16px;
+  color: #ffffff;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.safety-status-summary-card:hover {
+  transform: translateY(-2px);
+}
+
+.safety-status-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.safety-status-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.safety-shield-icon {
+  width: 36px;
+  height: 36px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--safe-green);
+}
+
+.safety-shield-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.safety-status-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.safety-status-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.safety-status-badge {
+  background: var(--safe-green);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1.5px 7px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.5px;
+}
+
+.safety-status-subtitle {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.safety-chevron {
+  width: 18px;
+  height: 18px;
+  color: #64748b;
+}
+
+.safety-checklist-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 8px;
+}
+
+.safety-check-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+}
+
+.safety-check-chip svg {
+  width: 12px;
+  height: 12px;
+  color: var(--safe-green);
+}
+
+/* =========================================================================
+   7. FIXED BOTTOM NAVIGATION BAR
+   ========================================================================= */
+.bottom-nav-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--bottom-bar-height);
+  background: var(--card-bg);
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px;
+  z-index: 50;
+  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.nav-tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 6px 0;
+  border-radius: var(--radius-md);
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.nav-tab-item svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2px;
+  transition: transform 0.15s;
+}
+
+.nav-tab-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+.nav-tab-item.active {
+  color: #1e3a8a;
+}
+
+.nav-tab-item.active svg {
+  transform: translateY(-2px);
+  color: #2563eb;
+  filter: drop-shadow(0 2px 4px rgba(37, 99, 235, 0.25));
+}
+
+.nav-tab-item.active .nav-tab-label {
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+/* =========================================================================
+   8. SUB-SCREEN NAVIGATION TOP BAR
+   ========================================================================= */
+.screen-header-bar {
+  background: var(--card-bg);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.screen-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.screen-back-btn {
+  background: #f1f5f9;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.screen-back-btn:hover {
+  background: #e2e8f0;
+}
+
+.screen-back-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.screen-header-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+/* Toast Notifications */
+.toast-container {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 90%;
+  max-width: 360px;
+}
+
+.toast-msg {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: slideDownToast 0.25s ease-out;
+}
+
+@keyframes slideDownToast {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

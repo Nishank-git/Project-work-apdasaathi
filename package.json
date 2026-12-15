@@ -1,0 +1,23 @@
+{
+  "name": "aapdasathi-app",
+  "version": "1.0.0",
+  "description": "AapdaSathi - Disaster Management & Emergency Safety Web Application",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite --host --port 3000",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "disaster-management",
+    "emergency-safety",
+    "sos",
+    "ndma",
+    "india-safety"
+  ],
+  "author": "AapdaSathi Team",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.4.2"
+  }
+}
