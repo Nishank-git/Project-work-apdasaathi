@@ -263,7 +263,56 @@
         during: ["Move immediately perpendicular to the slide path towards stable ridge.", "If caught in mudflow, curl into a tight ball to shield head and chest."],
         after: ["Stay clear of the slide zone as secondary landslides occur frequently."],
         dos: ["Evacuate unstable hill slopes immediately", "Report fresh ground fissures to 1077"],
-        donts: ["DO NOT cross bridges over mud-choked mountain rivers", "DO NOT build near steep slopes"]
+        donts: ["DO NOT cross bridges over mud-choked mountain rivers", "DO NOT build near steep slopes"],
+        helpline: "1077"
+      },
+      tsunami: {
+        id: "tsunami",
+        name: "Tsunami",
+        badge: "Oceanic Surge",
+        tagline: "Sea receding rapidly? Run inland to high ground (30m+ elevation) immediately!",
+        gradient: "from-teal-700 to-emerald-950",
+        icon: (
+          <svg viewBox="0 0 24 24" className="w-8 h-8 text-white fill-none stroke-current stroke-2"><path d="M2 17c3 0 3-4 6-4s3 4 6 4 3-4 6-4 3 4 4 4M2 12c3 0 3-4 6-4s3 4 6 4 3-4 6-4 3 4 4 4M2 21c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 4 2"/></svg>
+        ),
+        before: ["Identify coastal evacuation routes leading at least 2 km inland or 30m high.", "Keep a 72-hour waterproof emergency bag ready near exits."],
+        during: ["If the sea draws back unusually, RUN inland immediately; waves arrive within minutes.", "Climb to the 3rd floor or roof of reinforced concrete buildings if inland paths are blocked."],
+        after: ["Wait for official all-clear from INCOIS before returning; subsequent waves can be larger.", "Avoid coastal roads and damaged bridges."],
+        dos: ["Move inland after strong coastal earthquakes", "Climb to upper floors of concrete buildings", "Listen to official INCOIS/NDMA alerts"],
+        donts: ["DO NOT go to the beach to watch receding water", "DO NOT return after the first wave passes"],
+        helpline: "1078"
+      },
+      heatwave: {
+        id: "heatwave",
+        name: "Heatwave",
+        badge: "Extreme Heat",
+        tagline: "Drink ORS, buttermilk & water frequently. Avoid direct sun between 12 PM and 4 PM.",
+        gradient: "from-amber-600 to-orange-800",
+        icon: (
+          <svg viewBox="0 0 24 24" className="w-8 h-8 text-white fill-none stroke-current stroke-2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        ),
+        before: ["Stock ORS packets, glucose, and cool drinking water at home.", "Install window shades or curtains to block afternoon solar heat."],
+        during: ["Sip water every 20-30 minutes even if not thirsty; wear loose cotton clothes.", "For heat stroke (>103°F, hot dry skin, confusion), move to shade, apply cold wet cloths, and call 108."],
+        after: ["Rehydrate gradually with electrolytes and rest in a cool, ventilated space."],
+        dos: ["Cover head with cap, cloth, or umbrella outdoors", "Drink ORS, lemon water, and buttermilk", "Check on elderly neighbors and pets"],
+        donts: ["DO NOT leave children or pets in parked cars", "DO NOT do heavy labor in sun from 12 PM to 4 PM"],
+        helpline: "108"
+      },
+      chemical: {
+        id: "chemical",
+        name: "Gas & Chemical",
+        badge: "Toxic Hazard",
+        tagline: "Cover nose with wet cloth, move upwind, and never flip electrical switches.",
+        gradient: "from-yellow-700 to-amber-950",
+        icon: (
+          <svg viewBox="0 0 24 24" className="w-8 h-8 text-white fill-none stroke-current stroke-2"><path d="M10 2v7.31M14 9.3V2M8.5 2h7M14 9.3a6.5 6.5 0 11-4 0M5.52 16h12.96"/></svg>
+        ),
+        before: ["Keep LPG emergency number 1906 saved and inspect rubber hoses regularly."],
+        during: ["Cover nose and mouth with a wet cloth and move upwind/cross-wind from the plume.", "For LPG leaks, open doors and windows and turn off cylinder regulator without touching light switches."],
+        after: ["Flush exposed eyes and skin with clean running water for at least 15 minutes."],
+        dos: ["Use a wet towel over nose and mouth", "Move upwind away from drifting fumes", "Call 1906 for LPG leaks or 112"],
+        donts: ["DO NOT touch light switches or flames near gas leaks", "DO NOT run downwind into the gas cloud"],
+        helpline: "1906"
       }
     };
 
