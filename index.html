@@ -312,6 +312,7 @@
       const [alertsOpen, setAlertsOpen] = useState(false);
       const [strobeActive, setStrobeActive] = useState(false);
       const [toast, setToast] = useState(null);
+      const toastTimerRef = useRef(null);
 
       // AI Chat State
       const [aiMessages, setAiMessages] = useState([
@@ -336,9 +337,21 @@
 
       // Toast helper
       const showToast = (msg) => {
+        if (toastTimerRef.current) {
+          clearTimeout(toastTimerRef.current);
+        }
         setToast(msg);
-        setTimeout(() => setToast(null), 3500);
+        toastTimerRef.current = setTimeout(() => {
+          setToast(null);
+          toastTimerRef.current = null;
+        }, 3500);
       };
+
+      useEffect(() => {
+        return () => {
+          if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        };
+      }, []);
 
       // Toggle Kit Item
       const toggleKitItem = (kitKey, itemId) => {
