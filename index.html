@@ -430,6 +430,8 @@
       ]);
       const [aiInput, setAiInput] = useState('');
       const [isTyping, setIsTyping] = useState(false);
+      const [isListening, setIsListening] = useState(false);
+      const recognitionRef = useRef(null);
       const chatEndRef = useRef(null);
 
       useEffect(() => {
@@ -607,8 +609,43 @@
       };
 
       useEffect(() => {
-        return () => stopSpeaking();
+        return () => {
+          stopSpeaking();
+          if (recognitionRef.current) {
+            try { recognitionRef.current.stop(); } catch (_) {}
+          }
+        };
       }, [screen]);
+
+      const handleVoiceInput = () => {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          showToast("Voice input is not supported in this browser.");
+          return;
+        }
+        if (isListening && recognitionRef.current) {
+          recognitionRef.current.stop();
+          setIsListening(false);
+          return;
+        }
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = false;
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          setAiInput(transcript);
+          handleSendAI(transcript);
+        };
+        recognition.onerror = () => {
+          setIsListening(false);
+          showToast("Could not capture voice input.");
+        };
+        recognition.onend = () => setIsListening(false);
+        recognitionRef.current = recognition;
+        setIsListening(true);
+        recognition.start();
+        showToast("🎙️ Listening... Speak your emergency question");
+      };
 
       // Send Location to Authority / WhatsApp
       const handleSendGPSLocation = () => {
@@ -1038,6 +1075,14 @@
 
               {/* Chat Input Bar */}
               <div className="p-3 bg-white border-t border-slate-100 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleVoiceInput}
+                  aria-label="Voice input"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0 transition-all ${isListening ? 'bg-red-600 text-white animate-pulse' : 'bg-slate-100 text-slate-600'}`}
+                >
+                  🎙️
+                </button>
                 <input 
                   type="text"
                   value={aiInput}
@@ -1046,7 +1091,7 @@
                   placeholder="Describe your situation or emergency..."
                   className="flex-1 bg-slate-100 border border-transparent focus:border-blue-500 rounded-full px-4 py-2 text-xs outline-none text-slate-800"
                 />
-                <button onClick={() => handleSendAI()} className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">
+                <button onClick={() => handleSendAI()} aria-label="Send message" className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shrink-0">
                   ➔
                 </button>
               </div>
