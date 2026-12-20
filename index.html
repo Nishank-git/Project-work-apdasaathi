@@ -728,14 +728,22 @@
       // Profile Photo Upload Handler
       const handlePhotoChange = (e) => {
         const file = e.target.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            setProfile(p => ({ ...p, photo: ev.target.result }));
-            showToast("📷 Profile photo updated!");
-          };
-          reader.readAsDataURL(file);
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+          showToast("⚠️ Please select a valid image file.");
+          return;
         }
+        if (file.size > 2 * 1024 * 1024) {
+          showToast("⚠️ Image must be smaller than 2 MB.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          setProfile(p => ({ ...p, photo: ev.target.result }));
+          showToast("📷 Profile photo updated!");
+        };
+        reader.onerror = () => showToast("❌ Failed to read selected image.");
+        reader.readAsDataURL(file);
       };
 
       return (
@@ -1464,7 +1472,19 @@
                   </label>
                   <input type="file" id="pPhoto" accept="image/*" onChange={handlePhotoChange} className="hidden" />
                 </div>
-                <span className="text-[11px] text-slate-400 font-medium mt-1">Tap camera to upload photo</span>
+                <span className="text-[11px] text-slate-400 font-medium mt-1">Tap camera to upload photo (max 2 MB)</span>
+                {profile.photo && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfile(p => ({ ...p, photo: "" }));
+                      showToast("Profile photo removed");
+                    }}
+                    className="text-[11px] font-bold text-red-600 mt-1"
+                  >
+                    Remove photo
+                  </button>
+                )}
               </div>
 
               {/* Form Details */}
