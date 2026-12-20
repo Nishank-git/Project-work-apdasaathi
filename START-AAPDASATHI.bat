@@ -25,8 +25,13 @@ if %ERRORLEVEL% equ 0 (
         timeout /t 2 >nul
         start http://localhost:3000
     ) else (
-        echo Opening standalone HTML file in browser...
-        start "" "dist\index.html"
+        if exist "dist\index.html" (
+            echo Opening built HTML file in browser...
+            start "" "dist\index.html"
+        ) else (
+            echo Opening standalone index.html in browser...
+            start "" "index.html"
+        )
     )
 )
 
