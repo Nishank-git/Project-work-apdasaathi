@@ -409,6 +409,8 @@
         return () => clearInterval(timer);
       }, []);
 
+      const [learnQuery, setLearnQuery] = useState('');
+
       // AI Chat State
       const [aiMessages, setAiMessages] = useState([
         { id: 1, sender: 'bot', text: "Namaste! I am **AapdaSathi AI**, your emergency disaster and safety companion.\n\nDescribe your situation or emergency, and I will give you immediate, step-by-step guidance!" }
@@ -1067,15 +1069,35 @@
                ========================================================================= */}
           {screen === 'learn' && (
             <div className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar">
-              <div className="flex items-center gap-2 mb-4">
-                <button onClick={() => setScreen('home')} className="p-1 rounded-full bg-white border border-slate-200 text-slate-700">
+              <div className="flex items-center gap-2 mb-3">
+                <button onClick={() => setScreen('home')} className="p-1 rounded-full bg-white border border-slate-200 text-slate-700" aria-label="Back to Home">
                   <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
                 </button>
                 <h2 className="font-extrabold text-base text-slate-900">Learn & Prepare</h2>
               </div>
 
+              <div className="mb-3">
+                <input
+                  type="search"
+                  value={learnQuery}
+                  onChange={e => setLearnQuery(e.target.value)}
+                  placeholder="Search disasters or survival protocols..."
+                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-blue-500"
+                />
+              </div>
+
               <div className="space-y-3">
-                {Object.values(DISASTERS).map(d => (
+                {Object.values(DISASTERS)
+                  .filter(d => {
+                    const q = learnQuery.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      d.name.toLowerCase().includes(q) ||
+                      d.badge.toLowerCase().includes(q) ||
+                      d.tagline.toLowerCase().includes(q)
+                    );
+                  })
+                  .map(d => (
                   <div 
                     key={d.id}
                     onClick={() => {
