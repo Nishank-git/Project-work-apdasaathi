@@ -112,6 +112,26 @@
   <script type="text/babel">
     const { useState, useEffect, useRef } = React;
 
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : fallback;
+      } catch (err) {
+        console.warn(`Failed to parse localStorage key "${key}":`, err);
+        return fallback;
+      }
+    }
+
+    function safeSaveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        console.warn(`Failed to persist localStorage key "${key}":`, err);
+      }
+    }
+
     // ==========================================
     // 1. DATA DEFINITIONS & PRESETS
     // ==========================================
@@ -283,14 +303,8 @@
       const [activeDisaster, setActiveDisaster] = useState('earthquake');
       const [disasterTab, setDisasterTab] = useState('during');
       const [activeKit, setActiveKit] = useState('general');
-      const [kitsData, setKitsData] = useState(() => {
-        const saved = localStorage.getItem('aapda_kits');
-        return saved ? JSON.parse(saved) : DEFAULT_KITS;
-      });
-      const [profile, setProfile] = useState(() => {
-        const saved = localStorage.getItem('aapda_profile');
-        return saved ? JSON.parse(saved) : DEFAULT_PROFILE;
-      });
+      const [kitsData, setKitsData] = useState(() => safeLoadJSON('aapda_kits', DEFAULT_KITS));
+      const [profile, setProfile] = useState(() => ({ ...DEFAULT_PROFILE, ...safeLoadJSON('aapda_profile', DEFAULT_PROFILE) }));
       const [currentCity, setCurrentCity] = useState(PRESET_CITIES[0]);
       const [sosModalOpen, setSosModalOpen] = useState(false);
       const [contactsModalOpen, setContactsModalOpen] = useState(false);
@@ -313,11 +327,11 @@
 
       // Save to localStorage
       useEffect(() => {
-        localStorage.setItem('aapda_kits', JSON.stringify(kitsData));
+        safeSaveJSON('aapda_kits', kitsData);
       }, [kitsData]);
 
       useEffect(() => {
-        localStorage.setItem('aapda_profile', JSON.stringify(profile));
+        safeSaveJSON('aapda_profile', profile);
       }, [profile]);
 
       // Toast helper
