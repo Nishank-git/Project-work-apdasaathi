@@ -141,6 +141,19 @@
         .sort((a, b) => parseFloat(a.distanceKm) - parseFloat(b.distanceKm));
     }
 
+    function renderFormattedMessage(text) {
+      const parts = String(text).split(/(\*\*.*?\*\*|\*[^*]+?\*)/g);
+      return parts.map((part, idx) => {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          return <strong key={idx} className="font-extrabold">{part.slice(2, -2)}</strong>;
+        }
+        if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+          return <em key={idx} className="italic">{part.slice(1, -1)}</em>;
+        }
+        return part;
+      });
+    }
+
     function safeLoadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -417,6 +430,13 @@
       ]);
       const [aiInput, setAiInput] = useState('');
       const [isTyping, setIsTyping] = useState(false);
+      const chatEndRef = useRef(null);
+
+      useEffect(() => {
+        if (screen === 'ai' && chatEndRef.current) {
+          chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, [aiMessages, isTyping, screen]);
 
       // Map State
       const mapContainerRef = useRef(null);
@@ -975,7 +995,7 @@
                       <div className="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shrink-0 mt-1">🤖</div>
                     )}
                     <div className={`p-3.5 rounded-2xl max-w-[85%] text-xs leading-relaxed ${msg.sender === 'user' ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none shadow-sm'}`}>
-                      <div className="whitespace-pre-line font-medium">{msg.text}</div>
+                      <div className="whitespace-pre-line font-medium selectable-text">{renderFormattedMessage(msg.text)}</div>
                       {msg.sender === 'bot' && (
                         <button onClick={() => speakText(msg.text)} className="mt-2 text-[10px] font-bold text-blue-600 flex items-center gap-1">
                           🔊 Listen
@@ -989,6 +1009,7 @@
                     <span className="animate-bounce">●</span><span className="animate-bounce delay-100">●</span><span className="animate-bounce delay-200">●</span>
                   </div>
                 )}
+                <div ref={chatEndRef} />
               </div>
 
               {/* Suggestion Chips */}
