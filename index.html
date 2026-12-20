@@ -560,10 +560,26 @@
             reply = "**🔥 FIRE & SMOKE ESCAPE:**\n1. **CRAWL LOW:** Toxic carbon monoxide rises; clean breathable air is 30cm off the floor.\n2. **WET CLOTH:** Cover nose and mouth with a wet towel.\n3. **CHECK DOORS:** Feel with back of hand. If hot, DO NOT open.\n4. **STOP, DROP & ROLL** if clothes catch fire. Call 101/112.";
           } else if (q.includes("gas") || q.includes("lpg") || q.includes("cylinder")) {
             reply = "**⚠️ DANGEROUS LPG GAS LEAK:**\n1. **DO NOT TOUCH ELECTRICAL SWITCHES!** Sparks trigger explosions.\n2. Open all doors & windows immediately.\n3. Turn off regulator valve and put safety cap on.\n4. Evacuate house & call **1906** (All-India LPG Helpline).";
+          } else if (q.includes("burn") || q.includes("scald") || q.includes("blister")) {
+            reply = "**🩹 FIRST AID FOR BURNS:**\n1. **COOL THE BURN:** Hold under cool running tap water for 10-20 minutes.\n2. **DO NOT APPLY** ice, toothpaste, butter, or oil.\n3. Remove tight rings/watches before swelling starts and cover loosely with sterile gauze.\n4. For large or facial burns, call **108** immediately.";
+          } else if (q.includes("bleed") || q.includes("wound") || q.includes("cut") || q.includes("blood")) {
+            reply = "**🩸 SEVERE BLEEDING CONTROL:**\n1. **DIRECT PRESSURE:** Press firmly on the wound with a clean cloth or sterile gauze.\n2. **DO NOT REMOVE** soaked cloth—layer fresh cloth on top to preserve clotting.\n3. Elevate the injured limb if there is no suspected fracture and call **108 / 112**.";
+          } else if (q.includes("snake") || q.includes("saamp") || q.includes("venom")) {
+            reply = "**🐍 SNAKEBITE EMERGENCY PROTOCOL:**\n1. **IMMOBILIZE LIMB:** Keep the bitten limb still and below heart level.\n2. Remove tight jewelry/watches before swelling.\n3. Rush to a Govt Hospital (Call **108**) for Anti-Snake Venom.\n4. **DO NOT** cut the wound, suck venom, or apply a tight tourniquet.";
+          } else if (q.includes("cyclone") || q.includes("storm") || q.includes("toofan")) {
+            reply = "**🌪️ CYCLONE SAFETY STEPS:**\n1. Stay inside the strongest central concrete room away from glass windows.\n2. Unplug appliances and monitor official IMD/AIR bulletins.\n3. **BEWARE THE CALM EYE:** Do not step out if wind suddenly stops—stronger opposite winds follow.";
+          } else if (q.includes("tsunami")) {
+            reply = "**🌊 TSUNAMI SURVIVAL:**\n1. If the ocean recedes suddenly or a strong coastal quake hits, **RUN INLAND** immediately.\n2. Reach ground 30m+ high or the 3rd+ floor of a concrete building.\n3. Wait for INCOIS/NDMA all-clear before returning.";
+          } else if (q.includes("heat") || q.includes("loo") || q.includes("sunstroke")) {
+            reply = "**☀️ HEATWAVE & HEATSTROKE AID:**\n1. Move the person to shade, loosen clothes, and apply cold wet cloths to neck, armpits & groin.\n2. Hydrate with **ORS**, lemon water, or buttermilk if conscious.\n3. Call **108** if confused, dizzy, or body temp exceeds 103°F.";
+          } else if (q.includes("kit") || q.includes("bag")) {
+            reply = "**🎒 EMERGENCY GO-BAG ESSENTIALS:**\nInclude 3-4L water/person, dry high-calorie food, first-aid & 7-day medicines, flashlight, 10,000mAh+ power bank, whistle, waterproof ID pouch, and cash. Open the **Emergency Kit** tab to track your checklist!";
+          } else if (q.includes("shelter") || q.includes("hospital") || q.includes("safe place")) {
+            reply = "**🏥 FINDING NEARBY SHELTERS & HOSPITALS:**\nOpen the **Map** tab at the bottom to view nearby hospitals, relief shelters, NDRF bases, and fire stations with distances, one-tap calling, and route navigation.";
           } else if (q.includes("cpr") || q.includes("heart") || q.includes("unconscious")) {
             reply = "**🫀 HANDS-ONLY CPR (100-120 Beats/Min):**\n1. Call 108/112 immediately.\n2. Place heel of hand in center of chest, interlock other hand on top.\n3. Push hard & fast 2 inches deep to the rhythm of 'Stayin Alive'.\n4. Do not stop until paramedics arrive.";
           } else {
-            reply = "**🛡️ AapdaSathi AI Assistant:**\nI am your 24x7 disaster companion. You can ask me about:\n- Earthquake, Flood, Fire, Cyclone survival steps\n- First aid for severe burns, bleeding & CPR\n- Safe shelters & emergency contacts in India\n\n*In a life-threatening crisis, tap 'I'M IN DANGER' or dial 112!*";
+            reply = "**🛡️ AapdaSathi AI Assistant:**\nI am your 24x7 disaster companion. You can ask me about:\n- Earthquake, Flood, Fire, Cyclone, Tsunami, Heatwave safety steps\n- First aid for severe burns, bleeding, snakebite & CPR\n- Safe shelters & emergency contacts in India\n\n*In a life-threatening crisis, tap 'I'M IN DANGER' or dial 112!*";
           }
 
           setAiMessages(prev => [...prev, { id: Date.now() + 1, sender: 'bot', text: reply }]);
