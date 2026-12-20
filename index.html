@@ -344,7 +344,13 @@
       { number: "1098", name: "Childline Emergency Support", desc: "Child protection and emergency missing helpline", icon: "🧒", badge: "Child Protection" },
       { number: "1906", name: "LPG Gas Leak Emergency Helpline", desc: "Oil Companies 24x7 cylinder leak response", icon: "🔥", badge: "Gas Emergency" },
       { number: "1077", name: "District Emergency Control Room (DEOC)", desc: "District Magistrate relief and rescue control", icon: "🏛️", badge: "District" },
-      { number: "14416", name: "Tele-MANAS Mental Health Support", desc: "Govt psychological disaster trauma counselling", icon: "🧠", badge: "Tele-MANAS" }
+      { number: "14416", name: "Tele-MANAS Mental Health Support", desc: "Govt psychological disaster trauma counselling", icon: "🧠", badge: "Tele-MANAS" },
+      { number: "102", name: "Govt Maternity & Infant Ambulance", desc: "Specialized maternal and neonatal transport", icon: "👶", badge: "Maternity" },
+      { number: "1075", name: "National Health Helpline (MoHFW)", desc: "Ministry of Health medical & epidemic guidance", icon: "🏥", badge: "Health" },
+      { number: "1073", name: "National Highway Emergency (NHAI)", desc: "Road accidents and highway rescue support", icon: "🛣️", badge: "Highway" },
+      { number: "139", name: "Rail Madad (Railway Emergency)", desc: "Train accidents and onboard medical assistance", icon: "🚆", badge: "Railways" },
+      { number: "14567", name: "Elderline (Senior Citizen Helpline)", desc: "Emergency support and shelter for seniors", icon: "🧓", badge: "Senior Safety" },
+      { number: "155260", name: "Cyber Crime Emergency Helpline", desc: "Rapid freeze for financial & cyber fraud", icon: "💻", badge: "Cyber" }
     ];
 
     const DEFAULT_KITS = {
@@ -507,6 +513,7 @@
         };
       }, []);
 
+      const [contactsQuery, setContactsQuery] = useState('');
       const [newKitItemName, setNewKitItemName] = useState('');
 
       // Toggle Kit Item
@@ -1844,11 +1851,23 @@
               <div className="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 space-y-3 shadow-2xl max-h-[85vh] flex flex-col animate-fadeIn">
                 <div className="flex justify-between items-center pb-2 border-b border-slate-100">
                   <h3 className="font-black text-slate-900 text-base">🇮🇳 All Emergency Contacts in India</h3>
-                  <button onClick={() => setContactsModalOpen(false)} className="w-7 h-7 bg-slate-100 rounded-full text-slate-600 font-bold">✕</button>
+                  <button onClick={() => setContactsModalOpen(false)} className="w-7 h-7 bg-slate-100 rounded-full text-slate-600 font-bold" aria-label="Close contacts">✕</button>
                 </div>
 
+                <input
+                  type="search"
+                  value={contactsQuery}
+                  onChange={e => setContactsQuery(e.target.value)}
+                  placeholder="Search helpline by name, number, or service..."
+                  className="w-full px-3.5 py-2 bg-slate-100 border border-transparent focus:border-blue-500 rounded-xl text-xs text-slate-800 outline-none"
+                />
+
                 <div className="flex-1 overflow-y-auto space-y-2 no-scrollbar pr-1">
-                  {EMERGENCY_CONTACTS.map(c => (
+                  {EMERGENCY_CONTACTS.filter(c => {
+                    const q = contactsQuery.trim().toLowerCase();
+                    if (!q) return true;
+                    return c.name.toLowerCase().includes(q) || c.number.includes(q) || c.desc.toLowerCase().includes(q);
+                  }).map(c => (
                     <div key={c.number} className="p-3 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <span className="text-xl">{c.icon}</span>
