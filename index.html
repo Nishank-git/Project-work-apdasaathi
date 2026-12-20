@@ -1158,6 +1158,23 @@
                   </span>
                 </div>
 
+                {(() => {
+                  const total = kitsData[activeKit].items.length;
+                  const packed = kitsData[activeKit].items.filter(i => i.packed).length;
+                  const pct = total > 0 ? Math.round((packed / total) * 100) : 0;
+                  return (
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-[10px] font-bold text-slate-500">
+                        <span>Kit Readiness</span>
+                        <span className="text-orange-600">{pct}%</span>
+                      </div>
+                      <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-300" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 <div className="space-y-2 pt-2 border-t border-slate-100">
                   {kitsData[activeKit].items.map(it => (
                     <div 
