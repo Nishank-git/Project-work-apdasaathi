@@ -694,14 +694,25 @@
         showToast("🎙️ Listening... Speak your emergency question");
       };
 
+      const buildSOSMessage = () => {
+        const mapUrl = `https://www.google.com/maps?q=${currentCity.lat},${currentCity.lng}`;
+        return `🚨 EMERGENCY SOS ALERT - AAPDASATHI 🚨\nI AM IN DANGER AND NEED RESCUE!\n👤 Name: ${profile.name}\n📞 Phone: ${profile.phone}\n🩸 Blood Group: ${profile.bloodGroup}\n💊 Medical Notes: ${profile.medicalNotes || 'None'}\n📍 Location: ${currentCity.name}\n🗺️ Google Maps: ${mapUrl}\nSent via AapdaSathi App`;
+      };
+
       // Send Location to Authority / WhatsApp
       const handleSendGPSLocation = () => {
-        const mapUrl = `https://www.google.com/maps?q=${currentCity.lat},${currentCity.lng}`;
-        const msg = `🚨 EMERGENCY SOS ALERT - AAPDASATHI 🚨\nI AM IN DANGER AND NEED RESCUE!\n👤 Name: ${profile.name}\n📞 Phone: ${profile.phone}\n🩸 Blood Group: ${profile.bloodGroup}\n📍 Location: ${currentCity.name}\n🗺️ Google Maps: ${mapUrl}\nSent via AapdaSathi App`;
-        
+        const msg = buildSOSMessage();
         const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
         window.open(waUrl, "_blank");
         showToast("📍 Emergency alert generated with live GPS pin!");
+      };
+
+      const handleSendSMSAlert = () => {
+        const msg = buildSOSMessage();
+        const phones = (profile.contacts || []).map(c => c.phone).filter(Boolean).join(',');
+        const smsUrl = phones ? `sms:${phones}?body=${encodeURIComponent(msg)}` : `sms:?body=${encodeURIComponent(msg)}`;
+        window.location.href = smsUrl;
+        showToast("💬 Opening SMS alert for SOS contacts!");
       };
 
       // GPS Live Detection
@@ -1748,16 +1759,34 @@
 
                 <div className="space-y-2.5">
                   {/* OPTION 1: SEND LOCATION */}
-                  <div 
-                    onClick={handleSendGPSLocation}
-                    className="p-3.5 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-red-100 transition-all"
-                  >
-                    <span className="text-2xl">📍</span>
-                    <div className="flex-1">
-                      <h4 className="font-black text-xs text-red-700">1. Send Live GPS Location</h4>
-                      <p className="text-[11px] text-red-600/90">Instant alert with coordinates to authorities & family</p>
+                  <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl space-y-2.5">
+                    <div
+                      onClick={handleSendGPSLocation}
+                      className="flex items-center gap-3 cursor-pointer"
+                    >
+                      <span className="text-2xl">📍</span>
+                      <div className="flex-1">
+                        <h4 className="font-black text-xs text-red-700">1. Send Live GPS Location</h4>
+                        <p className="text-[11px] text-red-600/90">Instant alert with coordinates & medical info</p>
+                      </div>
+                      <span className="text-red-400 font-bold">➔</span>
                     </div>
-                    <span className="text-red-400 font-bold">➔</span>
+                    <div className="flex gap-2 pt-1 border-t border-red-200/70">
+                      <button
+                        type="button"
+                        onClick={handleSendGPSLocation}
+                        className="flex-1 py-1.5 bg-emerald-600 text-white text-[11px] font-bold rounded-xl"
+                      >
+                        WhatsApp SOS
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleSendSMSAlert}
+                        className="flex-1 py-1.5 bg-red-600 text-white text-[11px] font-bold rounded-xl"
+                      >
+                        SMS SOS Contacts
+                      </button>
+                    </div>
                   </div>
 
                   {/* OPTION 2: SOS FLASHLIGHT STROBE ON/OFF */}
