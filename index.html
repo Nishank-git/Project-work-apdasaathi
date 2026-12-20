@@ -507,11 +507,37 @@
         };
       }, []);
 
+      const [newKitItemName, setNewKitItemName] = useState('');
+
       // Toggle Kit Item
       const toggleKitItem = (kitKey, itemId) => {
         setKitsData(prev => {
           const updatedKit = { ...prev[kitKey] };
           updatedKit.items = updatedKit.items.map(it => it.id === itemId ? { ...it, packed: !it.packed } : it);
+          return { ...prev, [kitKey]: updatedKit };
+        });
+      };
+
+      const addCustomKitItem = (e) => {
+        e.preventDefault();
+        const trimmed = newKitItemName.trim();
+        if (!trimmed) return;
+        setKitsData(prev => {
+          const updatedKit = { ...prev[activeKit] };
+          updatedKit.items = [
+            ...updatedKit.items,
+            { id: `custom_${Date.now()}`, name: trimmed, mandatory: false, packed: true, custom: true }
+          ];
+          return { ...prev, [activeKit]: updatedKit };
+        });
+        setNewKitItemName('');
+        showToast(`✅ Added "${trimmed}" to kit`);
+      };
+
+      const removeCustomKitItem = (kitKey, itemId) => {
+        setKitsData(prev => {
+          const updatedKit = { ...prev[kitKey] };
+          updatedKit.items = updatedKit.items.filter(it => it.id !== itemId);
           return { ...prev, [kitKey]: updatedKit };
         });
       };
@@ -1189,9 +1215,35 @@
                         className="w-4 h-4 rounded text-emerald-600 pointer-events-none" 
                       />
                       <span className={`text-xs font-bold flex-1 ${it.packed ? 'line-through opacity-70' : ''}`}>{it.name}</span>
+                      {it.custom && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeCustomKitItem(activeKit, it.id);
+                          }}
+                          aria-label={`Remove ${it.name}`}
+                          className="text-red-500 text-xs font-bold px-1.5 py-0.5 rounded hover:bg-red-50"
+                        >
+                          ✕
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
+
+                <form onSubmit={addCustomKitItem} className="pt-2 border-t border-slate-100 flex gap-2">
+                  <input
+                    type="text"
+                    value={newKitItemName}
+                    onChange={e => setNewKitItemName(e.target.value)}
+                    placeholder="Add custom essential item..."
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-orange-500"
+                  />
+                  <button type="submit" className="px-3.5 py-2 bg-orange-600 text-white text-xs font-extrabold rounded-xl shrink-0">
+                    + Add
+                  </button>
+                </form>
               </div>
             </div>
           )}
