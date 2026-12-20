@@ -112,6 +112,35 @@
   <script type="text/babel">
     const { useState, useEffect, useRef } = React;
 
+    function computeDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * (Math.PI / 180);
+      const dLon = (lon2 - lon1) * (Math.PI / 180);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * (Math.PI / 180)) *
+          Math.cos(lat2 * (Math.PI / 180)) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+      return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1);
+    }
+
+    function getNearbyFacilities(city) {
+      const templates = [
+        { id: "fac_hosp", category: "hospital", name: "District Multi-Speciality Govt Hospital", type: "🏥 Hospital", address: "Civil Lines Trauma Emergency Block", dLat: 0.007, dLng: 0.006, beds: "94 ICU Beds Ready", phone: "0120-2829000", btnColor: "bg-blue-600", badgeColor: "text-blue-600 bg-blue-50" },
+        { id: "fac_shelter", category: "shelter", name: "Mahatma Gandhi Community Relief Shelter", type: "⛺ Shelter", address: "Sector 14 Indoor Community Stadium", dLat: -0.005, dLng: 0.008, beds: "450 Free Slots (Food/Power)", phone: "1077", btnColor: "bg-emerald-600", badgeColor: "text-emerald-600 bg-emerald-50" },
+        { id: "fac_ndrf", category: "ndrf", name: "8th Battalion NDRF Base Camp", type: "🛡️ NDRF Base", address: "Disaster Quick Response & Boats Unit", dLat: 0.012, dLng: -0.009, beds: "Rescue Inflatable Boats Ready", phone: "1070", btnColor: "bg-purple-600", badgeColor: "text-purple-600 bg-purple-50" },
+        { id: "fac_fire", category: "fire", name: "Central Fire & Rescue Station", type: "🚒 Fire Station", address: "Station Road Emergency Dispatch", dLat: -0.008, dLng: -0.006, beds: "8 Fire Tenders Active", phone: "101", btnColor: "bg-orange-600", badgeColor: "text-orange-600 bg-orange-50" }
+      ];
+      return templates
+        .map(t => {
+          const lat = city.lat + t.dLat;
+          const lng = city.lng + t.dLng;
+          return { ...t, lat, lng, distanceKm: computeDistanceKm(city.lat, city.lng, lat, lng) };
+        })
+        .sort((a, b) => parseFloat(a.distanceKm) - parseFloat(b.distanceKm));
+    }
+
     function safeLoadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -389,6 +418,11 @@
         });
       };
 
+      const nearbyFacilities = getNearbyFacilities(currentCity);
+      const filteredFacilities = mapCategory === 'all'
+        ? nearbyFacilities
+        : nearbyFacilities.filter(f => f.category === mapCategory);
+
       // Leaflet Map Initialization & Cleanup
       useEffect(() => {
         if (screen !== 'map' || !mapContainerRef.current || !window.L) {
@@ -412,14 +446,7 @@
         window.L.marker([currentCity.lat, currentCity.lng], { icon: userIcon }).addTo(map)
           .bindPopup(`<b>📍 Your Location</b><br/>${currentCity.name}`).openPopup();
 
-        const facilities = [
-          { name: "District Multi-Speciality Govt Hospital", type: "🏥 Hospital", lat: currentCity.lat + 0.007, lng: currentCity.lng + 0.006, beds: "94 Beds Ready", phone: "0120-2829000" },
-          { name: "Mahatma Gandhi Community Relief Shelter", type: "⛺ Shelter", lat: currentCity.lat - 0.005, lng: currentCity.lng + 0.008, beds: "450 Free Slots", phone: "1077" },
-          { name: "8th Battalion NDRF Base Camp", type: "🛡️ NDRF Base", lat: currentCity.lat + 0.012, lng: currentCity.lng - 0.009, beds: "Rescue Boats Ready", phone: "1070" },
-          { name: "Central Fire & Rescue Station", type: "🚒 Fire Station", lat: currentCity.lat - 0.008, lng: currentCity.lng - 0.006, beds: "8 Tenders Active", phone: "101" }
-        ];
-
-        facilities.forEach(fac => {
+        filteredFacilities.forEach(fac => {
           window.L.marker([fac.lat, fac.lng]).addTo(map)
             .bindPopup(`<b>${fac.name}</b><br/>${fac.type}<br/>Status: <span style="color:#16a34a; font-weight:bold;">${fac.beds}</span><br/><a href="tel:${fac.phone}" style="display:inline-block; margin-top:4px; padding:3px 8px; background:#2563eb; color:#fff; border-radius:4px; text-decoration:none; font-size:11px;">📞 Call ${fac.phone}</a>`);
         });
@@ -432,7 +459,7 @@
             mapInstanceRef.current = null;
           }
         };
-      }, [screen, currentCity]);
+      }, [screen, currentCity, mapCategory]);
 
       // AI Chat Responder (Offline disaster knowledge + easy external placeholder)
       const handleSendAI = async (queryText) => {
@@ -795,54 +822,59 @@
                 <div ref={mapContainerRef} className="w-full h-full"></div>
               </div>
 
+              {/* Category Filter Chips */}
+              <div className="bg-white px-4 py-2 border-b border-slate-100 flex gap-2 overflow-x-auto no-scrollbar shrink-0">
+                {[
+                  { id: 'all', label: 'All' },
+                  { id: 'hospital', label: '🏥 Hospitals' },
+                  { id: 'shelter', label: '⛺ Shelters' },
+                  { id: 'ndrf', label: '🛡️ NDRF' },
+                  { id: 'fire', label: '🚒 Fire' }
+                ].map(cat => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setMapCategory(cat.id)}
+                    className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${mapCategory === cat.id ? 'bg-blue-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600'}`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+
               {/* Shelters List below Map */}
               <div className="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar">
                 <div className="flex justify-between items-center mb-1">
                   <h3 className="font-extrabold text-sm text-slate-900">Nearby Safe Shelters & Hospitals</h3>
-                  <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">4 Verified Open</span>
+                  <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">{filteredFacilities.length} Verified Open</span>
                 </div>
 
-                <div className="p-3.5 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className="font-extrabold text-xs text-slate-900">District Multi-Speciality Govt Hospital</h4>
-                      <p className="text-[11px] text-slate-500">Civil Lines Trauma Emergency Block</p>
+                {filteredFacilities.map(fac => (
+                  <div key={fac.id} className="p-3.5 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                    <div className="flex justify-between items-start gap-2">
+                      <div>
+                        <h4 className="font-extrabold text-xs text-slate-900">{fac.name}</h4>
+                        <p className="text-[11px] text-slate-500">{fac.address}</p>
+                      </div>
+                      <span className={`text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${fac.badgeColor}`}>{fac.distanceKm} km</span>
                     </div>
-                    <span className="text-[11px] font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">0.6 km</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
-                    <span className="text-emerald-600 font-bold">● 94 ICU Beds Ready</span>
-                    <a href="tel:0120-2829000" className="px-3 py-1 bg-blue-600 text-white font-bold rounded-lg">📞 Call Hospital</a>
-                  </div>
-                </div>
-
-                <div className="p-3.5 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className="font-extrabold text-xs text-slate-900">Mahatma Gandhi Community Relief Shelter</h4>
-                      <p className="text-[11px] text-slate-500">Sector 14 Indoor Community Stadium</p>
+                    <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100 gap-2">
+                      <span className="text-emerald-600 font-bold truncate">● {fac.beds}</span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <a
+                          href={`https://www.google.com/maps/dir/?api=1&destination=${fac.lat},${fac.lng}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 bg-slate-100 text-slate-800 font-bold rounded-lg"
+                        >
+                          🗺️ Route
+                        </a>
+                        <a href={`tel:${fac.phone}`} className={`px-2.5 py-1 ${fac.btnColor} text-white font-bold rounded-lg`}>
+                          📞 Call
+                        </a>
+                      </div>
                     </div>
-                    <span className="text-[11px] font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">0.9 km</span>
                   </div>
-                  <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
-                    <span className="text-emerald-600 font-bold">● 450 Free Slots (Food/Power)</span>
-                    <a href="tel:1077" className="px-3 py-1 bg-emerald-600 text-white font-bold rounded-lg">📞 Contact DEOC</a>
-                  </div>
-                </div>
-
-                <div className="p-3.5 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className="font-extrabold text-xs text-slate-900">8th Battalion NDRF Base Station</h4>
-                      <p className="text-[11px] text-slate-500">Disaster Quick Response & Boats Unit</p>
-                    </div>
-                    <span className="text-[11px] font-black text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">1.4 km</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
-                    <span className="text-purple-600 font-bold">● Rescue Inflatable Boats Ready</span>
-                    <a href="tel:1070" className="px-3 py-1 bg-purple-600 text-white font-bold rounded-lg">📞 Call NDRF</a>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           )}
