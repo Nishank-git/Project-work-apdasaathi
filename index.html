@@ -551,16 +551,28 @@
       };
 
       // Voice Readout using Web SpeechSynthesis
-      const speakText = (text) => {
+      const stopSpeaking = () => {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
-          const clean = text.replace(/[*#_`]/g, "");
-          const utt = new SpeechSynthesisUtterance(clean);
-          utt.lang = 'en-IN';
-          window.speechSynthesis.speak(utt);
-          showToast("📢 Reading response aloud...");
         }
       };
+
+      const speakText = (text) => {
+        if (!('speechSynthesis' in window)) {
+          showToast("Audio readout is not supported in this browser.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const clean = text.replace(/[*#_`]/g, "");
+        const utt = new SpeechSynthesisUtterance(clean);
+        utt.lang = 'en-IN';
+        window.speechSynthesis.speak(utt);
+        showToast("📢 Reading response aloud...");
+      };
+
+      useEffect(() => {
+        return () => stopSpeaking();
+      }, [screen]);
 
       // Send Location to Authority / WhatsApp
       const handleSendGPSLocation = () => {
@@ -1134,7 +1146,18 @@
                   </button>
                   <h2 className="font-extrabold text-base text-slate-900">{DISASTERS[activeDisaster].name} Survival Guide</h2>
                 </div>
-                <button onClick={() => speakText(DISASTERS[activeDisaster].tagline)} className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg">🔊 Listen</button>
+                <button
+                  onClick={() => {
+                    const d = DISASTERS[activeDisaster];
+                    const stepsText = disasterTab === 'dos'
+                      ? `Dos: ${d.dos.join('. ')}. Don'ts: ${d.donts.join('. ')}`
+                      : d[disasterTab].join('. ');
+                    speakText(`${d.name}. ${d.tagline}. ${stepsText}`);
+                  }}
+                  className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg"
+                >
+                  🔊 Listen
+                </button>
               </div>
 
               {/* Hero Banner */}
