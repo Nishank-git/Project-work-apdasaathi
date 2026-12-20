@@ -387,6 +387,27 @@
           { id: "e5", name: "LPG Gas Shutoff Wrench", mandatory: true, packed: false },
           { id: "e6", name: "N95 Dust Masks (10-Pack)", mandatory: true, packed: true }
         ]
+      },
+      cyclone: {
+        title: "Cyclone & Storm Kit",
+        subtitle: "High Wind & Power Outage Essentials",
+        items: [
+          { id: "c1", name: "Battery / Hand-Crank AM-FM Radio", mandatory: true, packed: true },
+          { id: "c2", name: "Extra AA/D Batteries (Sealed Pack)", mandatory: true, packed: true },
+          { id: "c3", name: "Solar Emergency Lantern", mandatory: true, packed: false },
+          { id: "c4", name: "Heavy Duty Duct Tape & Tarpaulin Sheet", mandatory: true, packed: true },
+          { id: "c5", name: "7-Day Dry Ration & Drinking Water Reserve", mandatory: true, packed: false }
+        ]
+      },
+      fire: {
+        title: "Fire & Smoke Escape Kit",
+        subtitle: "Residential & High-Rise Fire Safety",
+        items: [
+          { id: "fr1", name: "ABC Dry Powder Fire Extinguisher (2kg+)", mandatory: true, packed: true },
+          { id: "fr2", name: "Fire Escape Smoke Hood / Filter Mask", mandatory: true, packed: false },
+          { id: "fr3", name: "Fiberglass Fire Blanket (1.2m x 1.8m)", mandatory: true, packed: true },
+          { id: "fr4", name: "Burn Hydrogel Dressings & Sterile Gauze", mandatory: true, packed: true }
+        ]
       }
     };
 
@@ -398,7 +419,7 @@
       const [activeDisaster, setActiveDisaster] = useState('earthquake');
       const [disasterTab, setDisasterTab] = useState('during');
       const [activeKit, setActiveKit] = useState('general');
-      const [kitsData, setKitsData] = useState(() => safeLoadJSON('aapda_kits', DEFAULT_KITS));
+      const [kitsData, setKitsData] = useState(() => ({ ...DEFAULT_KITS, ...safeLoadJSON('aapda_kits', DEFAULT_KITS) }));
       const [profile, setProfile] = useState(() => ({ ...DEFAULT_PROFILE, ...safeLoadJSON('aapda_profile', DEFAULT_PROFILE) }));
       const [currentCity, setCurrentCity] = useState(PRESET_CITIES[0]);
       const [sosModalOpen, setSosModalOpen] = useState(false);
