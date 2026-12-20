@@ -1272,7 +1272,13 @@
                MODAL 1: "ARE YOU IN DANGER?" (3 SOS OPTIONS - NO SIREN)
                ========================================================================= */}
           {sosModalOpen && (
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Emergency Assistance"
+              onClick={(e) => e.target === e.currentTarget && setSosModalOpen(false)}
+              className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+            >
               <div className="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl animate-fadeIn">
                 <div className="flex justify-between items-center pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2">
@@ -1344,7 +1350,13 @@
                MODAL 2: ALL EMERGENCY CONTACTS DIRECTORY
                ========================================================================= */}
           {contactsModalOpen && (
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="All Emergency Contacts in India"
+              onClick={(e) => e.target === e.currentTarget && setContactsModalOpen(false)}
+              className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+            >
               <div className="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 space-y-3 shadow-2xl max-h-[85vh] flex flex-col animate-fadeIn">
                 <div className="flex justify-between items-center pb-2 border-b border-slate-100">
                   <h3 className="font-black text-slate-900 text-base">🇮🇳 All Emergency Contacts in India</h3>
@@ -1376,7 +1388,13 @@
                MODAL 3: CITY SWITCHER MODAL
                ========================================================================= */}
           {cityModalOpen && (
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Select Emergency Region"
+              onClick={(e) => e.target === e.currentTarget && setCityModalOpen(false)}
+              className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+            >
               <div className="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 space-y-3 shadow-2xl animate-fadeIn">
                 <div className="flex justify-between items-center pb-2 border-b border-slate-100">
                   <h3 className="font-black text-slate-900 text-sm">📍 Select Emergency Region</h3>
@@ -1410,7 +1428,13 @@
                MODAL 4: ACTIVE ALERTS DRAWER
                ========================================================================= */}
           {alertsOpen && (
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Emergency Bulletins"
+              onClick={(e) => e.target === e.currentTarget && setAlertsOpen(false)}
+              className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+            >
               <div className="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 space-y-3 shadow-2xl animate-fadeIn">
                 <div className="flex justify-between items-center pb-2 border-b border-slate-100">
                   <h3 className="font-black text-slate-900 text-sm">🔔 Emergency Bulletins</h3>
