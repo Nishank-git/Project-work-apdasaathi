@@ -513,6 +513,39 @@
         };
       }, []);
 
+      const [cachedRegions, setCachedRegions] = useState(() =>
+        safeLoadJSON('aapda_cached_regions', [
+          { name: "Ghaziabad, Uttar Pradesh", size: "14.2 MB" }
+        ])
+      );
+
+      useEffect(() => {
+        safeSaveJSON('aapda_cached_regions', cachedRegions);
+      }, [cachedRegions]);
+
+      const generalItems = (kitsData.general && kitsData.general.items) || [];
+      const generalPct = generalItems.length > 0
+        ? Math.round((generalItems.filter(i => i.packed).length / generalItems.length) * 100)
+        : 0;
+      const contactsCount = (profile.contacts || []).length;
+      const readinessScore = Math.min(
+        100,
+        Math.round((generalPct / 100) * 30) +
+        (cachedRegions.length > 0 ? 25 : 0) +
+        (contactsCount >= 2 ? 25 : contactsCount === 1 ? 15 : 0) +
+        20
+      );
+      const isSystemReady = readinessScore >= 80;
+
+      const handleCacheCurrentRegion = () => {
+        if (cachedRegions.some(r => r.name === currentCity.name)) {
+          showToast(`✅ ${currentCity.name} is already cached offline!`);
+          return;
+        }
+        setCachedRegions(prev => [...prev, { name: currentCity.name, size: "16.4 MB" }]);
+        showToast(`✅ Cached offline map tiles for ${currentCity.name}`);
+      };
+
       const [contactsQuery, setContactsQuery] = useState('');
       const [newKitItemName, setNewKitItemName] = useState('');
 
@@ -1034,7 +1067,9 @@
                       <div>
                         <div className="flex items-center gap-1.5">
                           <span className="font-extrabold text-sm text-white">Safety Status</span>
-                          <span className="bg-emerald-500 text-white text-[9.5px] font-black px-2 py-0.5 rounded-full tracking-wider">READY</span>
+                          <span className={`${isSystemReady ? 'bg-emerald-500' : 'bg-amber-500'} text-white text-[9.5px] font-black px-2 py-0.5 rounded-full tracking-wider`}>
+                            {isSystemReady ? 'READY' : 'PARTIAL'}
+                          </span>
                         </div>
                         <p className="text-[10.5px] text-slate-400 font-medium">Your emergency system is prepared</p>
                       </div>
@@ -1477,10 +1512,14 @@
               <div className="p-4 bg-gradient-to-br from-slate-900 to-blue-950 rounded-2xl text-white shadow-lg mb-4 space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-[11px] font-bold text-blue-300 uppercase">Emergency Preparedness</span>
-                  <span className="bg-emerald-500 text-white text-xs font-black px-2.5 py-0.5 rounded-full">READY</span>
+                  <span className={`${isSystemReady ? 'bg-emerald-500' : 'bg-amber-500'} text-white text-xs font-black px-2.5 py-0.5 rounded-full`}>
+                    {isSystemReady ? 'READY' : 'PARTIAL'}
+                  </span>
                 </div>
-                <div className="text-3xl font-black">95%</div>
-                <p className="text-xs text-slate-300">All emergency protocols & local data cached locally.</p>
+                <div className="text-3xl font-black">{readinessScore}%</div>
+                <p className="text-xs text-slate-300">
+                  Go-Bag {generalPct}% packed · {contactsCount} SOS contacts · {cachedRegions.length} region(s) cached offline.
+                </p>
               </div>
 
               <div className="p-4 bg-white border border-slate-200/80 rounded-2xl shadow-sm space-y-3 mb-3">
@@ -1491,8 +1530,16 @@
                     <p className="text-[11px] text-slate-400">Navigate safe shelters without internet</p>
                   </div>
                 </div>
-                <button onClick={() => showToast("✅ Offline Map Tiles for your region are cached!")} className="w-full py-2.5 bg-blue-600 text-white font-bold text-xs rounded-xl">
-                  Cache Current Region Map Tiles
+                <div className="space-y-1.5 pt-1 border-t border-slate-100">
+                  {cachedRegions.map(reg => (
+                    <div key={reg.name} className="flex justify-between text-[11px] text-slate-600">
+                      <span className="font-semibold text-slate-800">● {reg.name}</span>
+                      <span>{reg.size}</span>
+                    </div>
+                  ))}
+                </div>
+                <button onClick={handleCacheCurrentRegion} className="w-full py-2.5 bg-blue-600 text-white font-bold text-xs rounded-xl">
+                  Cache {currentCity.name} Offline
                 </button>
               </div>
 
