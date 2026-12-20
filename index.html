@@ -389,41 +389,49 @@
         });
       };
 
-      // Leaflet Map Initialization
+      // Leaflet Map Initialization & Cleanup
       useEffect(() => {
-        if (screen === 'map' && mapContainerRef.current && window.L) {
-          if (!mapInstanceRef.current) {
-            const map = window.L.map(mapContainerRef.current, { attributionControl: false }).setView([currentCity.lat, currentCity.lng], 14);
-            window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-
-            // User pin
-            const userIcon = window.L.divIcon({
-              className: 'user-pin',
-              html: `<div class="user-pulse-dot"></div>`,
-              iconSize: [14, 14],
-              iconAnchor: [7, 7]
-            });
-            window.L.marker([currentCity.lat, currentCity.lng], { icon: userIcon }).addTo(map)
-              .bindPopup(`<b>📍 Your Location</b><br/>${currentCity.name}`).openPopup();
-
-            // Nearby shelters & hospitals
-            const facilities = [
-              { name: "District Multi-Speciality Govt Hospital", type: "🏥 Hospital", lat: currentCity.lat + 0.007, lng: currentCity.lng + 0.006, beds: "94 Beds Ready", phone: "0120-2829000" },
-              { name: "Mahatma Gandhi Community Relief Shelter", type: "⛺ Shelter", lat: currentCity.lat - 0.005, lng: currentCity.lng + 0.008, beds: "450 Free Slots", phone: "1077" },
-              { name: "8th Battalion NDRF Base Camp", type: "🛡️ NDRF Base", lat: currentCity.lat + 0.012, lng: currentCity.lng - 0.009, beds: "Rescue Boats Ready", phone: "1070" },
-              { name: "Central Fire & Rescue Station", type: "🚒 Fire Station", lat: currentCity.lat - 0.008, lng: currentCity.lng - 0.006, beds: "8 Tenders Active", phone: "101" }
-            ];
-
-            facilities.forEach(fac => {
-              window.L.marker([fac.lat, fac.lng]).addTo(map)
-                .bindPopup(`<b>${fac.name}</b><br/>${fac.type}<br/>Status: <span style="color:#16a34a; font-weight:bold;">${fac.beds}</span><br/><a href="tel:${fac.phone}" style="display:inline-block; margin-top:4px; padding:3px 8px; background:#2563eb; color:#fff; border-radius:4px; text-decoration:none; font-size:11px;">📞 Call ${fac.phone}</a>`);
-            });
-
-            mapInstanceRef.current = map;
-          } else {
-            mapInstanceRef.current.invalidateSize();
-          }
+        if (screen !== 'map' || !mapContainerRef.current || !window.L) {
+          return;
         }
+
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.remove();
+          mapInstanceRef.current = null;
+        }
+
+        const map = window.L.map(mapContainerRef.current, { attributionControl: false }).setView([currentCity.lat, currentCity.lng], 14);
+        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+        const userIcon = window.L.divIcon({
+          className: 'user-pin',
+          html: `<div class="user-pulse-dot"></div>`,
+          iconSize: [14, 14],
+          iconAnchor: [7, 7]
+        });
+        window.L.marker([currentCity.lat, currentCity.lng], { icon: userIcon }).addTo(map)
+          .bindPopup(`<b>📍 Your Location</b><br/>${currentCity.name}`).openPopup();
+
+        const facilities = [
+          { name: "District Multi-Speciality Govt Hospital", type: "🏥 Hospital", lat: currentCity.lat + 0.007, lng: currentCity.lng + 0.006, beds: "94 Beds Ready", phone: "0120-2829000" },
+          { name: "Mahatma Gandhi Community Relief Shelter", type: "⛺ Shelter", lat: currentCity.lat - 0.005, lng: currentCity.lng + 0.008, beds: "450 Free Slots", phone: "1077" },
+          { name: "8th Battalion NDRF Base Camp", type: "🛡️ NDRF Base", lat: currentCity.lat + 0.012, lng: currentCity.lng - 0.009, beds: "Rescue Boats Ready", phone: "1070" },
+          { name: "Central Fire & Rescue Station", type: "🚒 Fire Station", lat: currentCity.lat - 0.008, lng: currentCity.lng - 0.006, beds: "8 Tenders Active", phone: "101" }
+        ];
+
+        facilities.forEach(fac => {
+          window.L.marker([fac.lat, fac.lng]).addTo(map)
+            .bindPopup(`<b>${fac.name}</b><br/>${fac.type}<br/>Status: <span style="color:#16a34a; font-weight:bold;">${fac.beds}</span><br/><a href="tel:${fac.phone}" style="display:inline-block; margin-top:4px; padding:3px 8px; background:#2563eb; color:#fff; border-radius:4px; text-decoration:none; font-size:11px;">📞 Call ${fac.phone}</a>`);
+        });
+
+        mapInstanceRef.current = map;
+
+        return () => {
+          if (mapInstanceRef.current) {
+            mapInstanceRef.current.remove();
+            mapInstanceRef.current = null;
+          }
+        };
       }, [screen, currentCity]);
 
       // AI Chat Responder (Offline disaster knowledge + easy external placeholder)
