@@ -203,7 +203,8 @@
         during: ["DROP to hands & knees before shaking knocks you down.", "COVER head & neck under a sturdy table or desk.", "HOLD ON until all tremors stop.", "DO NOT run outside during active shaking; falling glass kills."],
         after: ["Check for LPG gas leaks immediately (smell/hissing).", "Wear sturdy shoes to protect feet against shattered glass.", "Expect severe aftershocks; evacuate cracked buildings via stairs."],
         dos: ["Drop under a heavy table", "Cover head and neck with arms", "Shut off gas regulator after shaking stops"],
-        donts: ["DO NOT use elevators/lifts", "DO NOT stand in doorways", "DO NOT run outside during tremors"]
+        donts: ["DO NOT use elevators/lifts", "DO NOT stand in doorways", "DO NOT run outside during tremors"],
+        helpline: "1078"
       },
       flood: {
         id: "flood",
@@ -218,7 +219,8 @@
         during: ["Switch off main MCB power switch to prevent water electrocution.", "Never walk or drive in flowing water (15cm can sweep an adult).", "If water enters house, evacuate to 2nd floor or community shelter."],
         after: ["Boil all drinking water for minimum 10 minutes.", "Beware of displaced snakes taking refuge inside dry mattresses.", "Do not switch on wet appliances until certified by electrician."],
         dos: ["Switch off main power switch", "Drink only boiled or chlorinated water", "Move family to higher ground"],
-        donts: ["DO NOT drive through flooded underpasses", "DO NOT touch submerged electric poles", "DO NOT let children play in floodwater"]
+        donts: ["DO NOT drive through flooded underpasses", "DO NOT touch submerged electric poles", "DO NOT let children play in floodwater"],
+        helpline: "1070"
       },
       fire: {
         id: "fire",
@@ -233,7 +235,8 @@
         during: ["Get low and crawl on hands and knees (clean breathable air is 30cm off floor).", "Feel doors with back of hand; if hot, DO NOT OPEN.", "Cover mouth and nose with a wet cloth."],
         after: ["Cool burns under running tap water for 15 minutes.", "Never apply toothpaste, butter, or ice to burns.", "Do not re-enter the burning structure."],
         dos: ["Crawl low under smoke", "Use stairs only, never elevators", "Call Fire Brigade at 101 or 112"],
-        donts: ["DO NOT use elevators/lifts", "DO NOT throw water on oil or electric fires", "DO NOT stop to collect belongings"]
+        donts: ["DO NOT use elevators/lifts", "DO NOT throw water on oil or electric fires", "DO NOT stop to collect belongings"],
+        helpline: "101"
       },
       cyclone: {
         id: "cyclone",
@@ -248,7 +251,8 @@
         during: ["Stay inside the strongest central concrete room with no windows.", "Do NOT go out when wind suddenly stops (eye of cyclone passing).", "Disconnect TV antennas and heavy appliances."],
         after: ["Watch for dangling live electric wires.", "Avoid visiting beaches or sea coasts for sightseeing.", "Drink boiled water."],
         dos: ["Follow official IMD cyclone bulletins", "Secure loose tin sheets and solar panels", "Keep battery radio on"],
-        donts: ["DO NOT venture outside during the eye's lull", "DO NOT park cars under old trees", "DO NOT believe unverified rumors"]
+        donts: ["DO NOT venture outside during the eye's lull", "DO NOT park cars under old trees", "DO NOT believe unverified rumors"],
+        helpline: "1070"
       },
       landslide: {
         id: "landslide",
@@ -1155,6 +1159,16 @@
                     </div>
                   ))
                 )}
+
+                <div className="mt-3 p-3.5 bg-white border border-slate-200/80 rounded-2xl flex items-center justify-between shadow-sm">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase text-slate-400">Dedicated Helpline</span>
+                    <div className="text-sm font-black text-red-600">{DISASTERS[activeDisaster].helpline || "112"} / 112</div>
+                  </div>
+                  <a href={`tel:${DISASTERS[activeDisaster].helpline || "112"}`} className="px-3.5 py-1.5 bg-emerald-600 text-white font-bold text-xs rounded-full shadow-sm">
+                    📞 Call {DISASTERS[activeDisaster].helpline || "112"}
+                  </a>
+                </div>
               </div>
             </div>
           )}
