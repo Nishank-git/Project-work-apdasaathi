@@ -313,6 +313,19 @@
       const [strobeActive, setStrobeActive] = useState(false);
       const [toast, setToast] = useState(null);
       const toastTimerRef = useRef(null);
+      const [clockText, setClockText] = useState(() => {
+        const now = new Date();
+        return `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
+      });
+
+      useEffect(() => {
+        const updateClock = () => {
+          const now = new Date();
+          setClockText(`${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`);
+        };
+        const timer = setInterval(updateClock, 30000);
+        return () => clearInterval(timer);
+      }, []);
 
       // AI Chat State
       const [aiMessages, setAiMessages] = useState([
@@ -504,9 +517,9 @@
             </div>
           )}
 
-          {/* TOP PHONE STATUS BAR (Simulated Matching Screenshot) */}
+          {/* TOP PHONE STATUS BAR */}
           <div className="bg-white px-5 pt-3 pb-1 flex items-center justify-between text-xs font-bold text-slate-800 z-30 select-none">
-            <span className="font-extrabold text-[13px] tracking-tight">9:41</span>
+            <span className="font-extrabold text-[13px] tracking-tight">{clockText}</span>
             <div className="w-2.5 h-2.5 bg-black rounded-full shadow-sm"></div>
             <div className="flex items-center gap-1.5 text-[11px]">
               <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.18 19.58 10.54 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
